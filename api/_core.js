@@ -81,7 +81,7 @@ export const ref = prefix => prefix + '-' + Math.random().toString(36).slice(2, 
 async function callMgmRelay(action, payload) {
   const url = String(process.env.MGM_PROXY_URL || '').trim();
   const secret = String(process.env.MGM_PROXY_SHARED_SECRET || '').trim();
-  if (!url || !secret) throw new Error('MGM cPanel relay is not configured. Set MGM_PROXY_URL and MGM_PROXY_SHARED_SECRET in Vercel.');
+  if (!url || !secret) throw new Error('MGM cPanel relay is not configured. Set MGM_PROXY_URL and MGM_PROXY_SHARED_SECRET in the server environment.');
   const config = {
     base_url: process.env.MGM_PAY_BASE_URL || 'https://api.mgm-paysandbox.com',
     merchant_no: process.env.MGM_PAY_MERCHANT_NO,

@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: opex-logistics
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: MGM_PROXY_URL
+        sync: false
+      - key: MGM_PROXY_SHARED_SECRET
+        sync: false
+      - key: MGM_PAY_BASE_URL
+        value: https://api.mgm-paysandbox.com
+      - key: MGM_PAY_MERCHANT_NO
+        sync: false
+      - key: MGM_PAY_APP_ID
+        sync: false
+      - key: MGM_PAY_COLLECTION_KEY
+        sync: false
+      - key: MGM_PAY_PAYOUT_KEY
+        sync: false
+      - key: MGM_PAY_DEPOSIT_NOTIFICATION_URL
+        sync: false
+      - key: MGM_PAY_WITHDRAWAL_NOTIFICATION_URL
+        sync: false
+      - key: MGM_PAY_SUCCESS_REDIRECT_URL
+        sync: false
