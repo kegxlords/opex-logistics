@@ -105,14 +105,20 @@ async function callMgmRelay(action, payload) {
       const provider = data.provider && typeof data.provider === 'object' ? data.provider : {};
       const providerData = provider.data && typeof provider.data === 'object' ? provider.data : {};
       const clip = value => typeof value === 'string' ? value.slice(0, 300) : null;
+      const providerMessage = provider.message || provider.msg || provider.error || provider.error_message || provider.reason || provider.description
+        || providerData.message || providerData.msg || providerData.error || providerData.error_message || providerData.reason || providerData.description || providerData.status_detail;
+      const providerCode = provider.code || provider.error_code || provider.err_code || provider.return_code
+        || providerData.code || providerData.error_code || providerData.err_code || providerData.return_code || providerData.status_code;
       console.error('[MGM relay rejected request]', JSON.stringify({
         action,
         relay_http_status: response.status,
         mgm_http_status: data.mgm_http_status || null,
         error: clip(data.error || data.message),
-        provider_state: clip(provider.state),
-        provider_code: clip(provider.code || providerData.code || providerData.status_code),
-        provider_message: clip(provider.message || providerData.status_detail)
+        provider_state: clip(provider.state || providerData.state),
+        provider_code: clip(providerCode),
+        provider_message: clip(providerMessage),
+        provider_keys: Object.keys(provider).slice(0, 30),
+        provider_data_keys: Object.keys(providerData).slice(0, 30)
       }));
       loggedFailure = true;
       throw new Error(data.error || data.message || `MGM relay returned HTTP ${response.status}.`);
