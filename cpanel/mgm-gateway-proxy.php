@@ -38,6 +38,7 @@ function mgm_request($path, $data, $secret, $config) {
     $ch = curl_init(rtrim($config['base_url'], '/') . $path);
     curl_setopt_array($ch, [
         CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+        CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'ApiVersion: 1.0', 'AppId: ' . $config['app_id'], 'Noncestr: ' . $nonce, 'Timestamp: ' . $data['timestamp']],
         CURLOPT_POSTFIELDS => $payload
     ]);
@@ -46,7 +47,7 @@ function mgm_request($path, $data, $secret, $config) {
     $decoded = json_decode($raw, true);
     if (!is_array($decoded)) json_response(502, ['success' => false, 'error' => 'MGM returned invalid JSON.', 'http_status' => $status]);
     if ($status < 200 || $status >= 300 || ($decoded['state'] ?? '') !== 'ok') {
-        json_response(502, ['success' => false, 'error' => $decoded['message'] ?? $decoded['data']['status_detail'] ?? 'MGM rejected the request.', 'provider' => $decoded]);
+        json_response(502, ['success' => false, 'error' => $decoded['message'] ?? $decoded['data']['status_detail'] ?? 'MGM rejected the request.', 'mgm_http_status' => $status, 'provider' => $decoded]);
     }
     return $decoded;
 }
