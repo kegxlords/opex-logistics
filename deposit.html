@@ -8,16 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/theme.css?v=4">
-<link rel="stylesheet" href="assets/css/layout.css?v=4">
-<link rel="stylesheet" href="assets/css/components.css?v=4">
+<link rel="stylesheet" href="assets/css/theme.css?v=5">
+<link rel="stylesheet" href="assets/css/layout.css?v=5">
+<link rel="stylesheet" href="assets/css/components.css?v=5">
 <style>
   .quick-amts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
   .bal-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--g-money);color:#173C37;border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--sh-blue);margin-bottom:16px}
   .bal-strip .k{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:1;color:#315A54}
   .bal-strip .v{font-family:var(--font-display);font-size:26px;font-weight:800;letter-spacing:-.03em;color:#173C37}
 </style>
-<link rel="stylesheet" href="assets/css/tranex.css?v=4">
+<link rel="stylesheet" href="assets/css/tranex.css?v=5">
 </head>
 <body data-page="deposit">
 <div class="boot" id="boot"><div class="boot-in">
@@ -42,11 +42,11 @@
 
     <div class="alert alert--info show rise rise-3" style="margin-bottom:16px">
       <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v6m0-9.5v.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      <span>Transfer exactly the amount you enter using the details above, then submit the form. Deposits are confirmed by our team and credited to your wallet.</span>
+      <span id="depositInstructions">Transfer exactly the amount you enter using the details above, then submit the form. Deposits are confirmed by our team and credited to your wallet.</span>
     </div>
 
     <div class="card rise rise-4" style="margin-bottom:16px">
-      <h3 style="margin-bottom:14px">Confirm your transfer</h3>
+      <h3 id="depositTitle" style="margin-bottom:14px">Confirm your transfer</h3>
       <div class="alert" id="alert" role="status" aria-live="polite"></div>
       <div class="quick-amts" id="quick"></div>
       <form id="depForm">
@@ -65,7 +65,7 @@
             <input class="input" id="senderName" maxlength="80" autocomplete="name" placeholder="Name used to send the transfer">
           </div>
         </div>
-        <button class="btn btn--blue btn--block" type="submit">Submit deposit</button>
+        <button class="btn btn--blue btn--block" id="depositSubmit" type="submit">Submit deposit</button>
       </form>
     </div>
 
@@ -78,10 +78,10 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/config.js?v=4"></script>
+<script src="assets/js/config.js?v=5"></script>
 <script src="assets/js/store.js?v=5"></script>
-<script src="assets/js/app.js?v=6"></script>
-<script src="assets/js/actions.js?v=4"></script>
-<script src="assets/js/money.js?v=3"></script>
+<script src="assets/js/app.js?v=5"></script>
+<script src="assets/js/actions.js?v=5"></script>
+<script src="assets/js/money.js?v=5"></script>
 </body>
 </html>
