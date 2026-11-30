@@ -5,6 +5,13 @@ const hashToken = token => createHash('sha256').update(String(token)).digest('he
 const queueStatuses = new Set(['all', 'pending', 'completed', 'rejected']);
 const unitStatuses = new Set(['live', 'hidden', 'upcoming', 'deleted']);
 const withdrawalModes = new Set(['gateway', 'review', 'manual']);
+const depositModes = new Set(['gateway', 'manual']);
+const depositGatewayEnv = [
+  'MGM_PROXY_URL', 'MGM_PROXY_SHARED_SECRET', 'MGM_PAY_MERCHANT_NO', 'MGM_PAY_APP_ID',
+  'MGM_PAY_COLLECTION_KEY', 'MGM_PAY_PAYOUT_KEY', 'MGM_PAY_DEPOSIT_NOTIFICATION_URL',
+  'MGM_PAY_WITHDRAWAL_NOTIFICATION_URL', 'MGM_PAY_SUCCESS_REDIRECT_URL'
+];
+const depositGatewayConfigured = () => depositGatewayEnv.every(key => String(process.env[key] || '').trim());
 const validDays = value => {
   const days = String(value || '').split(',').map(v => Number(v.trim()));
   return days.length > 0 && days.every(Number.isInteger) && days.every(v => v >= 0 && v <= 6) && new Set(days).size === days.length;
@@ -111,7 +118,7 @@ export default async function handler(req, res) {
       if (view === 'settings') {
         const { data } = await sb.from('settings').select('*');
         const map = {}; (data || []).forEach(r => { map[r.key] = r.value; });
-        return ok(res, { settings: map });
+        return ok(res, { settings: map, deposit_gateway_configured: depositGatewayConfigured() });
       }
 
       throw new Error('Unknown view.');
@@ -265,6 +272,8 @@ export default async function handler(req, res) {
           if (p.withdrawal_days !== undefined && !validDays(p.withdrawal_days)) throw new Error('Withdrawal days must be a comma-separated list of unique values from 0 to 6.');
           if (p.income_drop_days !== undefined && !validDays(p.income_drop_days)) throw new Error('Income drop days must be a comma-separated list of unique values from 0 to 6.');
           if (p.withdrawal_mode !== undefined && !withdrawalModes.has(String(p.withdrawal_mode))) throw new Error('Withdrawal mode must be gateway, review, or manual.');
+          if (p.deposit_mode !== undefined && !depositModes.has(String(p.deposit_mode))) throw new Error('Deposit mode must be gateway or manual.');
+          if (p.deposit_mode === 'gateway' && !depositGatewayConfigured()) throw new Error('Cannot enable automatic deposits until all MGM Pay server environment variables are configured.');
           const rows = Object.entries(p).map(([key, value]) => ({ key, value: String(value) }));
           if (!rows.length) throw new Error('Nothing to save.');
           const { error } = await sb.from('settings').upsert(rows, { onConflict: 'key' });

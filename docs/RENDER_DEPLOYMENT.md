@@ -31,6 +31,8 @@ This repository can run either as its existing Vercel project or as a Render Nod
 
 Set all MGM values before enabling gateway processing. The existing secure withdrawal default remains review mode; an MGM acceptance response is not proof of settlement. Keep the cPanel relay on HTTPS and replace its shared-secret placeholder before use.
 
+After the Web Service has all required MGM variables, an administrator can switch **Deposit processing mode** in Admin → Settings between manual bank transfer and automatic MGM Pay checkout. Manual bank transfer remains the default. The automatic option is disabled until the server confirms the gateway configuration is complete; member deposits then open the returned HTTPS checkout URL and are credited only after the verified callback.
+
 ## Scheduled income sweep
 
 The app exposes a protected `GET`/`POST /api/cron` endpoint, but the web-service Blueprint intentionally does not create a separate paid cron service or schedule. Configure an external scheduler (or a Render Cron Job if your plan supports it) to call this URL at the cadence your business rules require. Send `x-cron-key: <CRON_SECRET>`; avoid putting the secret in publicly logged URLs. Verify successful runs in the admin cron history.

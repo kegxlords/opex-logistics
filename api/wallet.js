@@ -23,6 +23,18 @@ export default async function handler(req, res) {
       const s = await settingsMap(sb);
 
       if (b.action === 'deposit') {
+        const depositMode = String(s.deposit_mode || 'manual');
+        if (!['manual', 'gateway'].includes(depositMode)) throw new Error('Deposit processing mode is invalid. Contact support.');
+        if (depositMode === 'gateway') {
+          const requiredGatewaySettings = [
+            'MGM_PROXY_URL', 'MGM_PROXY_SHARED_SECRET', 'MGM_PAY_MERCHANT_NO', 'MGM_PAY_APP_ID',
+            'MGM_PAY_COLLECTION_KEY', 'MGM_PAY_PAYOUT_KEY', 'MGM_PAY_DEPOSIT_NOTIFICATION_URL',
+            'MGM_PAY_WITHDRAWAL_NOTIFICATION_URL', 'MGM_PAY_SUCCESS_REDIRECT_URL'
+          ];
+          if (requiredGatewaySettings.some(key => !String(process.env[key] || '').trim())) {
+            throw new Error('Automatic deposits are selected, but the payment gateway is not fully configured. Contact support.');
+          }
+        }
         const amount = num(b.amount);
         const min = num(s.min_deposit, 0), max = num(s.max_deposit, Infinity);
         if (amount < min) throw new Error(`Minimum deposit is ₦${min.toLocaleString()}.`);
@@ -31,15 +43,18 @@ export default async function handler(req, res) {
         const senderName = String(b.sender_name || '').trim().slice(0, 80);
         const { data, error } = await sb.from('transactions').insert({
           user_id: u.id, type: 'deposit', amount, fee: 0, net_amount: amount,
-          description: 'Bank transfer deposit' + (senderName ? ' · Sender: ' + senderName : ''),
+          description: (depositMode === 'gateway' ? 'MGM Pay deposit' : 'Bank transfer deposit') + (senderName ? ' · Sender: ' + senderName : ''),
           reference, status: 'pending'
         }).select().single();
         if (error) throw new Error(error.message);
-        if (process.env.MGM_PROXY_URL) {
+        if (depositMode === 'gateway') {
           try {
             const gateway = await submitDepositGateway(data);
+            if (!gateway.checkoutUrl) throw new Error('MGM Pay did not return a checkout URL. Please try again or contact support.');
+            const checkoutUrl = new URL(gateway.checkoutUrl);
+            if (checkoutUrl.protocol !== 'https:') throw new Error('MGM Pay returned an invalid checkout URL. Please contact support.');
             await sb.from('transactions').update({ gateway_status: 'submitted', gateway_reference: gateway.reference, gateway_submitted_at: new Date().toISOString() }).eq('id', data.id);
-            return ok(res, { transaction: { ...data, gateway_status: 'submitted', gateway_reference: gateway.reference }, reference, checkout_url: gateway.checkoutUrl, message: 'Deposit order created. Complete payment on MGM Pay.' });
+            return ok(res, { transaction: { ...data, gateway_status: 'submitted', gateway_reference: gateway.reference }, reference, checkout_url: checkoutUrl.toString(), message: 'Deposit order created. Complete payment on MGM Pay.' });
           } catch (gatewayError) {
             await sb.from('transactions').update({ gateway_status: 'failed', gateway_error: gatewayError.message }).eq('id', data.id);
             throw gatewayError;

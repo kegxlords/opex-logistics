@@ -93,6 +93,10 @@
   /* ---------------- deposit ---------------- */
   function bankBlock() {
     const s = Store.settings();
+    if (s.deposit_mode === 'gateway') return `<div class="card c-muted" style="background:var(--blue-tint);border-color:var(--blue-tint-2);margin:0">
+      <b style="display:block;margin-bottom:6px;color:var(--ink)">Secure online payment</b>
+      Enter your deposit amount and continue to MGM Pay checkout. Your wallet is credited after the payment is verified.
+    </div>`;
     const accounts = [1, 2].map(index => ({
       bank: String(s[`deposit_bank_${index}_name`] || '').trim(),
       number: String(s[`deposit_bank_${index}_account_number`] || '').trim(),
@@ -112,19 +116,20 @@
 
   function depositSheet(onDone) {
     const s = Store.settings();
+    const gatewayMode = s.deposit_mode === 'gateway';
     const l = layer(`
       <div class="sheet-head"><h3>${icon('in')} Fund your wallet</h3>
         <button class="modal-x" data-close style="position:static">${icon('x')}</button></div>
-      <p class="c-muted" style="font-size:13px;margin:0 0 10px">Send your transfer to either account below.</p>
+      <p class="c-muted" style="font-size:13px;margin:0 0 10px">${gatewayMode ? 'Enter an amount to continue to secure checkout.' : 'Send your transfer to either account below.'}</p>
       ${bankBlock()}
-      <div class="alert alert--info show" style="margin-top:14px">${icon('info')}<span>Transfer exactly the amount you enter, then submit below.</span></div>
+      <div class="alert alert--info show" style="margin-top:14px">${icon('info')}<span>${gatewayMode ? 'Complete payment on MGM Pay. Your wallet will be credited after confirmation.' : 'Transfer exactly the amount you enter, then submit below.'}</span></div>
       <form id="acDep">
         <div class="field-row"><label class="label" for="acDepAmt">Amount (₦)</label>
           <div class="input-wrap">${icon('wallet')}<input class="input" id="acDepAmt" type="number" inputmode="numeric" min="${s.min_deposit}" max="${s.max_deposit}" placeholder="${s.min_deposit}" required></div>
           <p class="hint">Min ${naira(s.min_deposit)} · Max ${naira(s.max_deposit)}</p></div>
-        <div class="field-row"><label class="label" for="acDepSender">Sender name <span class="opt">(optional)</span></label>
+        ${gatewayMode ? '' : `<div class="field-row"><label class="label" for="acDepSender">Sender name <span class="opt">(optional)</span></label>
           <div class="input-wrap">${icon('user')}<input class="input" id="acDepSender" maxlength="80" autocomplete="name" placeholder="Name used to send the transfer"></div></div>
-        <button class="btn btn--blue btn--block" type="submit">Submit deposit</button>
+        `}<button class="btn btn--blue btn--block" type="submit">${gatewayMode ? 'Continue to secure checkout' : 'Submit deposit'}</button>
       </form>`, 'sheet');
     wireCopy(l);
     l.querySelector('#acDep').addEventListener('submit', async e => {
@@ -132,7 +137,9 @@
       const btn = e.target.querySelector('button[type=submit]'), old = btn.innerHTML;
       btn.disabled = true; btn.innerHTML = '<i class="spin"></i> Submitting…';
       try {
-        const r = await Store.deposit(l.querySelector('#acDepAmt').value, l.querySelector('#acDepSender').value.trim());
+        const senderName = l.querySelector('#acDepSender')?.value.trim() || '';
+        const r = await Store.deposit(l.querySelector('#acDepAmt').value, senderName);
+        if (r.checkoutUrl) { window.location.assign(r.checkoutUrl); return; }
         closeLayer();
         toast('Deposit submitted', 'ok', { sub: 'Reference ' + r.reference, undo: () => { Store.undo(); if (onDone) onDone(); toast('Deposit withdrawn', 'info'); } });
         if (onDone) onDone();

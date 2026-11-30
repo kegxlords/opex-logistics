@@ -36,6 +36,13 @@
     const bank = document.getElementById('bank');
     bank.innerHTML = A.bankBlock();
     A.wireCopy(bank);
+    const gatewayMode = s.deposit_mode === 'gateway';
+    document.getElementById('depositInstructions').textContent = gatewayMode
+      ? 'Enter the amount below and continue to secure MGM Pay checkout. Your wallet is credited after the payment is verified.'
+      : 'Transfer exactly the amount you enter using the details above, then submit the form. Deposits are confirmed by our team and credited to your wallet.';
+    document.getElementById('depositTitle').textContent = gatewayMode ? 'Continue to secure checkout' : 'Confirm your transfer';
+    document.getElementById('senderName').closest('.field-row').style.display = gatewayMode ? 'none' : '';
+    document.getElementById('depositSubmit').textContent = gatewayMode ? 'Continue to secure checkout' : 'Submit deposit';
 
     document.getElementById('limits').textContent = `Minimum ${naira(s.min_deposit)} · Maximum ${naira(s.max_deposit)}`;
     document.getElementById('amt').min = s.min_deposit;
