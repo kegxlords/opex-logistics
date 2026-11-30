@@ -47,7 +47,7 @@ function mgm_request($path, $data, $secret, $config) {
     $decoded = json_decode($raw, true);
     if (!is_array($decoded)) json_response(502, ['success' => false, 'error' => 'MGM returned invalid JSON.', 'http_status' => $status]);
     if ($status < 200 || $status >= 300 || ($decoded['state'] ?? '') !== 'ok') {
-        json_response(502, ['success' => false, 'error' => $decoded['message'] ?? $decoded['data']['status_detail'] ?? 'MGM rejected the request.', 'mgm_http_status' => $status, 'provider' => $decoded]);
+        json_response(502, ['success' => false, 'error' => $decoded['errorMsg'] ?? $decoded['message'] ?? $decoded['msg'] ?? $decoded['data']['status_detail'] ?? 'MGM rejected the request.', 'mgm_error_code' => $decoded['errorCode'] ?? null, 'mgm_http_status' => $status, 'provider' => $decoded]);
     }
     return $decoded;
 }

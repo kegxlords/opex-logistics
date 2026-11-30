@@ -105,9 +105,9 @@ async function callMgmRelay(action, payload) {
       const provider = data.provider && typeof data.provider === 'object' ? data.provider : {};
       const providerData = provider.data && typeof provider.data === 'object' ? provider.data : {};
       const clip = value => typeof value === 'string' ? value.slice(0, 300) : null;
-      const providerMessage = provider.message || provider.msg || provider.error || provider.error_message || provider.reason || provider.description
+      const providerMessage = provider.errorMsg || provider.message || provider.msg || provider.error || provider.error_message || provider.reason || provider.description
         || providerData.message || providerData.msg || providerData.error || providerData.error_message || providerData.reason || providerData.description || providerData.status_detail;
-      const providerCode = provider.code || provider.error_code || provider.err_code || provider.return_code
+      const providerCode = data.mgm_error_code || provider.errorCode || provider.code || provider.error_code || provider.err_code || provider.return_code
         || providerData.code || providerData.error_code || providerData.err_code || providerData.return_code || providerData.status_code;
       console.error('[MGM relay rejected request]', JSON.stringify({
         action,
