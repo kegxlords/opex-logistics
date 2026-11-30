@@ -96,12 +96,34 @@ async function callMgmRelay(action, payload) {
   const signature = createHmac('sha256', secret).update(body, 'utf8').digest('hex');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
+  let loggedFailure = false;
   try {
     const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-mgm-proxy-signature': signature }, signal: controller.signal, body });
     const raw = await response.text();
     let data = {}; try { data = raw ? JSON.parse(raw) : {}; } catch { data = { message: raw }; }
-    if (!response.ok || data.success === false) throw new Error(data.error || data.message || `MGM relay returned HTTP ${response.status}.`);
+    if (!response.ok || data.success === false) {
+      const provider = data.provider && typeof data.provider === 'object' ? data.provider : {};
+      const providerData = provider.data && typeof provider.data === 'object' ? provider.data : {};
+      const clip = value => typeof value === 'string' ? value.slice(0, 300) : null;
+      console.error('[MGM relay rejected request]', JSON.stringify({
+        action,
+        relay_http_status: response.status,
+        mgm_http_status: data.mgm_http_status || null,
+        error: clip(data.error || data.message),
+        provider_state: clip(provider.state),
+        provider_code: clip(provider.code || providerData.code || providerData.status_code),
+        provider_message: clip(provider.message || providerData.status_detail)
+      }));
+      loggedFailure = true;
+      throw new Error(data.error || data.message || `MGM relay returned HTTP ${response.status}.`);
+    }
     return data;
+  } catch (error) {
+    if (!loggedFailure) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error('[MGM relay call failed]', JSON.stringify({ action, error: message.slice(0, 300) }));
+    }
+    throw error;
   } finally { clearTimeout(timer); }
 }
 
