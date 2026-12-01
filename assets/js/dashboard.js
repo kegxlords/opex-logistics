@@ -104,17 +104,11 @@
         <span class="qa-orb">${icon('in')}</span><b>Deposit</b></a>
       <a class="qa-item qa--red" href="withdraw.html">
         <span class="qa-orb">${icon('out')}</span><b>Withdraw</b></a>
-      <a class="qa-item qa--pink" href="check-in.html">
-        <span class="qa-orb">${icon('flame')}</span><b>Check-In</b>
-        <i class="pip hide" id="ciPip">1</i></a>
+      <a class="qa-item qa--pink" href="team.html">
+        <span class="qa-orb">${icon('team')}</span><b>Team</b></a>
       <a class="qa-item qa--green" href="${esc(s.whatsapp_link)}" target="_blank" rel="noopener">
         <span class="qa-orb">${icon('wa')}</span><b>WhatsApp</b></a>`;
 
-  }
-
-  function paintPip() {
-    const pip = document.getElementById('ciPip');
-    if (pip) pip.classList.toggle('hide', Store.checkinState().claimed);
   }
 
   /* ================= history sheet ================= */
@@ -154,7 +148,6 @@
     if (packageCount) packageCount.textContent = String(Store.units().length);
     paintActiveLeases();
     paintManifest();
-    paintPip();
     const me = Store.me();
     const g = document.getElementById('greet');
     if (g && me) g.textContent = (me.full_name || 'Member').trim().split(/\s+/)[0];

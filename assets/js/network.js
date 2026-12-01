@@ -129,8 +129,7 @@
   const DIRECTORY = [
     { title: '01 / Operations', links: [
       ['dashboard.html', 'home', 'Dispatch board', 'Balance, income and activity', 'amber'],
-      ['rents.html', 'rents', 'My fleet', 'Active leases and income routes', 'green'],
-      ['check-in.html', 'flame', 'Daily check-in', 'Claim today’s attendance reward', 'teal']
+      ['rents.html', 'rents', 'My fleet', 'Active leases and income routes', 'green']
     ] },
     { title: '02 / Funds & records', links: [
       ['deposit.html', 'in', 'Deposit', 'Add funds to your account', 'green'],
