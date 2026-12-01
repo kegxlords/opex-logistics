@@ -54,6 +54,7 @@
     withdrawal_fee: 8, withdrawals_per_day: 2, referral_l1: 10, referral_l2: 3, referral_l3: 1,
     income_days: 30, income_drop_days: '1,2,3,4,5', welcome_bonus: 500, checkin_bonus: 50, streak_7: 5, streak_14: 10, streak_30: 20,
     withdrawal_days: [1, 2, 3, 4, 5, 6, 0], withdrawal_start: '08:00', withdrawal_end: '18:00', withdrawal_mode: 'review', deposit_mode: 'manual',
+    spin_prizes: '[30,50,65,90,125,180,250,300]',
     bank_name: 'Guaranty Trust Bank', account_number: '0123456789', account_name: 'Opex Logistics Ltd',
     whatsapp_link: 'https://chat.whatsapp.com/HdKsgo89Oi1LUBqMbI9Rmp?s=cl&p=a&mlu=4&ilr=4&iam=2', telegram_link: 'https://t.me/pinnacleapartments',
     support_link: 'https://wa.me/2348000000000', support_email: 'care@pinnacleapartments.ng'
@@ -66,7 +67,7 @@
     ['duplex', 'Executive Duplex', 'Duplex', 750000, 70000, 90, 2, 4, 3, 210],
     ['penthouse', 'Sky Penthouse', 'Penthouse', 2000000, 195000, 120, 1, 5, 4, 340]
   ];
-  const INBOUND = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'admin_credit'];
+  const INBOUND = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'admin_credit'];
 
   /* ---------------- empty, production-ready seed ---------------- */
   function seed() {

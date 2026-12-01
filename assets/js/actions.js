@@ -15,7 +15,7 @@
     'Unity Bank', 'Wema Bank', 'Zenith Bank'
   ];
 
-  const INBOUND = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'admin_credit'];
+  const INBOUND = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'admin_credit'];
   const isIn = t => INBOUND.includes(t.type);
 
   function cardVisual(c) {

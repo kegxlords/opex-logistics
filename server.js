@@ -14,6 +14,7 @@ const handlers = new Map([
   ['/api/checkin', () => import('./api/checkin.js')],
   ['/api/cron', () => import('./api/cron.js')],
   ['/api/network', () => import('./api/network.js')],
+  ['/api/spin', () => import('./api/spin.js')],
   ['/api/units', () => import('./api/units.js')],
   ['/api/wallet', () => import('./api/wallet.js')],
   ['/api/webhooks/mgm', () => import('./api/webhooks/mgm.js')]

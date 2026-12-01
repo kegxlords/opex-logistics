@@ -3,7 +3,7 @@
 ## Member application surfaces
 - Replace the CSC member UI's visual identity with Opex Logistics across member-facing pages: use the dark, angular night-time logistics dispatch-office direction; asphalt and matte panels; Lane Amber `#FFB020`, Amber-hot `#FF8A00`, Route Teal `#17C3B2`, Go Green `#3DDC7A`, Hazard Red `#FF4D4F`, Signal Blue `#4DA3FF`, Marking White `#F2F5F7`, and Fog `#9AA7B4` / `#6C7A89`; use Barlow Condensed 600/700 for uppercase headings, Barlow for body text, and IBM Plex Mono 500/600 for amounts, references, countdowns, codes, and timestamps.
 - Apply the Dispatch Terminal visual language across member pages and the admin interface, keeping the surfaces angular rather than soft and rounded. Include status lamps beside monospace status words, restrained short mechanical transitions, and respect reduced-motion preferences.
-- Use a fixed dispatch bar with Opex Logistics mark, live WAT clock and next-drop countdown, care and activity controls; use a labelled five-stop desktop icon rail and mobile bottom ticket-stub navigation bar for Board, Packages, Fleet, Crew and Account, with no Garage/transactions stop in the footer.
+- Use a fixed dispatch bar with Opex Logistics mark, live WAT clock and next-drop countdown, care and activity controls; use a labelled shared footer navigation for Board, Packages, a centered Spin & Win link, Fleet, Crew and Account, with no Garage/transactions stop in the footer.
 - Group the member directory links on the profile page into clear Operations, Funds & records, Crew & support, and Session sections, keeping the transaction ledger reachable from the profile directory.
 - Remove the top profile card and Account details panel from the profile page while retaining the account statistics, member directory, and community/care links.
 - Keep member pages usable at desktop and mobile sizes and preserve their existing page access, responsive behavior, and authentication/session handling.
@@ -25,3 +25,9 @@
 ## Behavior and safety
 - Keep existing authentication, password recovery, membership, deposit, withdrawal, lease, income, referral, support, and administrator flows and their data contracts intact; change presentation and visible UI branding only, except for adding read-only dashboard views of existing lease data required by the brief.
 - Do not change existing active lease terms, server/database data, or financial calculations as part of this visual redesign.
+
+
+## Spin & Win
+- Add a Spin & Win member page with a centered Spin & Win link in the shared footer navigation on all member pages; retain the existing Board, Packages, Fleet, Crew and Account destinations around it.
+- Show wheel prize amounts ₦30, ₦50, ₦65, ₦90, ₦125, ₦180, ₦250 and ₦300 by default, and let administrators change the amount list in Admin settings.
+- Award one spin to the direct referrer when their referral completes a successful deposit; do not award spins for pending or rejected deposits. Select the prize and record a single wallet credit server-side, prevent duplicate awards, and do not backfill existing completed deposits.
