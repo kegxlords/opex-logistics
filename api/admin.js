@@ -16,6 +16,21 @@ const validDays = value => {
   const days = String(value || '').split(',').map(v => Number(v.trim()));
   return days.length > 0 && days.every(Number.isInteger) && days.every(v => v >= 0 && v <= 6) && new Set(days).size === days.length;
 };
+const parseSpinPrizes = value => {
+  let amounts;
+  if (Array.isArray(value)) amounts = value.map(String);
+  else {
+    const raw = String(value ?? '').trim();
+    try { amounts = raw.startsWith('[') ? JSON.parse(raw).map(String) : raw.split(',').map(v => v.trim()); }
+    catch { throw new Error('Spin prizes must be 2–16 comma-separated NGN amounts.'); }
+  }
+  if (amounts.length < 2 || amounts.length > 16 || amounts.some(v => !/^\d+(?:\.\d{1,2})?$/.test(String(v).trim())))
+    throw new Error('Spin prizes must be 2–16 positive NGN amounts with no more than two decimal places.');
+  const numbers = amounts.map(Number);
+  if (numbers.some(v => !Number.isFinite(v) || v <= 0 || v > 1000000))
+    throw new Error('Each spin prize must be greater than ₦0 and no more than ₦1,000,000.');
+  return JSON.stringify(numbers);
+};
 
 export default async function handler(req, res) {
   const sb = admin();
@@ -130,9 +145,11 @@ export default async function handler(req, res) {
       const p = b.payload || {};
 
       switch (a) {
-        case 'approve_deposit':
-          await sb.rpc('approve_deposit', { p_tx: p.id, p_admin: actor.id, p_note: p.note || null });
+        case 'approve_deposit': {
+          const { error } = await sb.rpc('approve_deposit', { p_tx: p.id, p_admin: actor.id, p_note: p.note || null });
+          if (error) throw new Error(error.message);
           return ok(res, { message: 'Deposit approved, wallet credited, commissions paid.' });
+        }
 
         case 'reject_deposit':
           if (!p.note) throw new Error('A reason is required to reject a deposit.');
@@ -274,7 +291,7 @@ export default async function handler(req, res) {
           if (p.withdrawal_mode !== undefined && !withdrawalModes.has(String(p.withdrawal_mode))) throw new Error('Withdrawal mode must be gateway, review, or manual.');
           if (p.deposit_mode !== undefined && !depositModes.has(String(p.deposit_mode))) throw new Error('Deposit mode must be gateway or manual.');
           if (p.deposit_mode === 'gateway' && !depositGatewayConfigured()) throw new Error('Cannot enable automatic deposits until all MGM Pay server environment variables are configured.');
-          const rows = Object.entries(p).map(([key, value]) => ({ key, value: String(value) }));
+          const rows = Object.entries(p).map(([key, value]) => ({ key, value: key === 'spin_prizes' ? parseSpinPrizes(value) : String(value) }));
           if (!rows.length) throw new Error('Nothing to save.');
           const { error } = await sb.from('settings').upsert(rows, { onConflict: 'key' });
           if (error) throw new Error(error.message);

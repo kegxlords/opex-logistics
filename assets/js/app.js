@@ -153,6 +153,7 @@
   const NAV = [
     ['dashboard.html', 'home', 'Board'],
     ['packages.html', 'building', 'Packages'],
+    ['spin.html', 'gift', 'Spin & Win'],
     ['rents.html', 'rents', 'Fleet'],
     ['team.html', 'team', 'Crew'],
     ['profile.html', 'user', 'Account']
@@ -213,9 +214,11 @@
   function mountNav(active) {
     const n = document.getElementById('nav'); if (!n) return;
     n.className = 'nav';
-    n.innerHTML = NAV.map(([href, ic, label]) =>
-      `<a class="nav-item ${href === active ? 'on' : ''}" href="${href}">${icon(ic)}<span>${label}</span></a>`
-    ).join('');
+    const renderItem = ([href, ic, label]) =>
+      `<a class="nav-item ${href === active ? 'on' : ''} ${href === 'spin.html' ? 'nav-item--spin' : ''}" href="${href}">${icon(ic)}<span>${label}</span></a>`;
+    const spinIndex = NAV.findIndex(([href]) => href === 'spin.html');
+    if (spinIndex < 0) { n.innerHTML = NAV.map(renderItem).join(''); return; }
+    n.innerHTML = `<div class="nav-group nav-group--left">${NAV.slice(0, spinIndex).map(renderItem).join('')}</div>${renderItem(NAV[spinIndex])}<div class="nav-group nav-group--right">${NAV.slice(spinIndex + 1).map(renderItem).join('')}</div>`;
   }
 
   /* ---------------- care + notifications ---------------- */
@@ -234,7 +237,7 @@
   function bellSheet() {
     const tx = Store.transactions().slice(0, 8);
     const rows = tx.length ? tx.map(t => {
-      const inbound = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission'].includes(t.type);
+      const inbound = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'admin_credit'].includes(t.type);
       const ic = t.type === 'rental_income' ? 'in' : t.type === 'withdrawal' ? 'out' : t.type === 'lease_purchase' ? 'building' : 'gift';
       const cls = t.type === 'lease_purchase' ? 'rent' : t.type === 'withdrawal' ? 'out' : inbound ? 'in' : 'bonus';
       return `<div class="row"><span class="row-ic row-ic--${cls}">${icon(ic)}</span>

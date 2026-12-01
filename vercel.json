@@ -5,6 +5,7 @@
     "api/cron.js": { "maxDuration": 60 },
     "api/admin.js": { "maxDuration": 30 },
     "api/wallet.js": { "maxDuration": 20 },
+    "api/spin.js": { "maxDuration": 20 },
     "api/units.js": { "maxDuration": 20 },
     "api/auth-profile.js": { "maxDuration": 20 }
   },

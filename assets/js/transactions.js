@@ -9,7 +9,7 @@
   const TYPES = [
     ['all', 'All'], ['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'],
     ['rental_income', 'Income'], ['checkin_bonus', 'Attendance'],
-    ['referral_commission', 'Commissions'], ['lease_purchase', 'Leases']
+    ['referral_commission', 'Commissions'], ['spin_reward', 'Spin & Win'], ['lease_purchase', 'Leases']
   ];
   let filter = 'all', query = '';
 

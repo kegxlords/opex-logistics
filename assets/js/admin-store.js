@@ -97,7 +97,7 @@
   }
 
   /* ---------------- derived ---------------- */
-  const IN = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'admin_credit'];
+  const IN = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'admin_credit'];
   function walletOf(db, id) {
     let bal = 0, inc = 0, locked = 0;
     db.tx.forEach(t => {
