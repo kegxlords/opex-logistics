@@ -155,7 +155,7 @@
     ['packages.html', 'building', 'Packages'],
     ['spin.html', 'gift', 'Spin & Win'],
     ['rents.html', 'rents', 'Fleet'],
-    ['team.html', 'team', 'Crew'],
+    ['check-in.html', 'flame', 'Check In'],
     ['profile.html', 'user', 'Account']
   ];
 

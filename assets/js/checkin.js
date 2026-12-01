@@ -75,7 +75,7 @@
   document.addEventListener('DOMContentLoaded', async () => {
     if (!await UI.guard()) return;
     UI.mountHeader({ title: 'Check-In', back: 'dashboard.html' });
-    UI.mountNav('dashboard.html');
+    UI.mountNav('check-in.html');
     render();
     UI.bootOff();
   });
