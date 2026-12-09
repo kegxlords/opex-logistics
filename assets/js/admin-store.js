@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — Console data engine (production)
+   TRANEX — Console data engine (production)
    Shares the member store key. No seeding, no demo records.
    ============================================================ */
 (function () {

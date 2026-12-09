@@ -1,4 +1,4 @@
-# Deploy Opex Logistics on Render
+# Deploy Tranex on Render
 
 This repository can run either as its existing Vercel project or as a Render Node web service. Render runs `server.js`, which serves the static HTML/CSS/JS site and adapts the existing API handlers under `/api/*`. The API handlers and Supabase business logic are shared between both hosts.
 

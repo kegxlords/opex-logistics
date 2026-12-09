@@ -1,5 +1,5 @@
 -- ============================================================
--- CSC APARTMENTS — complete schema, RLS, RPCs
+-- Tranex — complete schema, RLS, RPCs
 -- Idempotent: safe to re-run at any time.
 -- ============================================================
 create extension if not exists "pgcrypto";
@@ -148,6 +148,30 @@ create table if not exists public.referral_commissions (
 
 create table if not exists public.settings (key text primary key, value text not null);
 
+create table if not exists public.gift_codes (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique check (code = upper(code)),
+  amount numeric(15,2) not null check (amount >= 1 and amount <= 1000000 and amount = trunc(amount)),
+  is_active boolean not null default true,
+  used_count integer not null default 0 check (used_count in (0, 1)),
+  max_uses integer not null default 1 check (max_uses = 1),
+  expires_at timestamptz,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists gift_codes_created_at_idx on public.gift_codes (created_at desc);
+
+create table if not exists public.gift_code_redemptions (
+  id uuid primary key default gen_random_uuid(),
+  code_id uuid not null unique references public.gift_codes(id) on delete restrict,
+  code text not null,
+  user_id uuid not null references public.profiles(id) on delete restrict,
+  amount numeric(15,2) not null check (amount >= 1 and amount <= 1000000 and amount = trunc(amount)),
+  redeemed_at timestamptz not null default now()
+);
+create index if not exists gift_code_redemptions_user_idx
+  on public.gift_code_redemptions (user_id, redeemed_at desc);
+
 create table if not exists public.cron_runs (
   id bigserial primary key, scanned int, drops_paid int, amount_paid numeric(15,2),
   leases_completed int, remaining int, elapsed_ms int, ok boolean, error text,
@@ -189,8 +213,8 @@ insert into public.settings (key,value) values
  ('streak_7','5'),('streak_14','10'),('streak_30','20'),
 	('withdrawal_days','0,1,2,3,4,5,6'),
 	('withdrawal_start','08:00'),('withdrawal_end','18:00'),
-	('withdrawal_mode','review'),
-	('spin_prizes','[30,50,65,90,125,180,250,300]'),
+ ('withdrawal_mode','review'),
+ ('gift_code_min_amount','30'),('gift_code_max_amount','300'),
 	('bank_name','Guaranty Trust Bank'),('account_number','0123456789'),
 	('account_name','Opex Logistics Ltd'),
 	('whatsapp_link','https://chat.whatsapp.com/HdKsgo89Oi1LUBqMbI9Rmp?s=cl&p=a&mlu=4&ilr=4&iam=2'),
@@ -493,9 +517,6 @@ begin
 end $$;
 
 drop trigger if exists queue_referral_spin_on_success_deposit on public.transactions;
-create trigger queue_referral_spin_on_success_deposit
-after insert or update of status on public.transactions
-for each row execute function public.queue_referral_spin_on_success_deposit();
 
 create or replace function public.spin_referral_opportunity(p_user uuid, p_opportunity uuid)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -551,6 +572,33 @@ begin
     reward_transaction_id = v_transaction, spun_at = v_spun_at where id = v_opportunity.id;
   return jsonb_build_object('opportunity_id',v_opportunity.id,'prize_amount',v_amount,'prize_index',v_index,
     'prizes',v_options,'spun_at',v_spun_at,'transaction_id',v_transaction,'replayed',false);
+end $$;
+
+-- ---------------- admin-issued, one-time gift-code redemption ----------------
+create or replace function public.redeem_gift_code(p_user uuid, p_code uuid)
+returns numeric language plpgsql security definer set search_path = public as $$
+declare v_code public.gift_codes%rowtype; v_reference text;
+begin
+  if p_user is null or p_code is null then raise exception 'A member and gift code are required.'; end if;
+  select * into v_code from public.gift_codes where id = p_code for update;
+  if not found then raise exception 'That gift code is not valid.'; end if;
+  if not v_code.is_active then raise exception 'This gift code is no longer active.'; end if;
+  if v_code.expires_at is not null and v_code.expires_at <= now() then raise exception 'This gift code has expired.'; end if;
+  if v_code.used_count >= v_code.max_uses then raise exception 'This gift code has already been redeemed.'; end if;
+  if not exists (select 1 from public.profiles where id = p_user and is_active is distinct from false) then
+    raise exception 'Member account was not found or is suspended.';
+  end if;
+
+  insert into public.gift_code_redemptions (code_id, code, user_id, amount)
+  values (v_code.id, v_code.code, p_user, v_code.amount);
+  update public.gift_codes set used_count = 1 where id = v_code.id;
+  v_reference := 'GFT-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16));
+  insert into public.transactions (user_id, type, amount, fee, net_amount, description, reference, status)
+  values (p_user, 'gift_code_redemption', v_code.amount, 0, v_code.amount,
+          'Gift code ' || v_code.code || ' redeemed', v_reference, 'completed');
+  update public.wallets set balance = balance + v_code.amount, updated_at = now() where user_id = p_user;
+  if not found then raise exception 'Member wallet was not found.'; end if;
+  return v_code.amount;
 end $$;
 
 create or replace function public.reject_deposit(p_tx uuid, p_admin uuid, p_note text)
@@ -777,6 +825,8 @@ alter table public.cron_runs           enable row level security;
 alter table public.support_tickets     enable row level security;
 alter table public.audit_log           enable row level security;
 alter table public.admin_impersonation_sessions enable row level security;
+alter table public.gift_codes           enable row level security;
+alter table public.gift_code_redemptions enable row level security;
 
 -- profiles
 drop policy if exists profiles_self_read on public.profiles;
@@ -843,13 +893,17 @@ revoke all on public.spin_opportunities from public, anon, authenticated;
 grant select on public.spin_opportunities to authenticated;
 grant all on public.spin_opportunities to service_role;
 
+-- Gift codes and redemptions are accessed only through authenticated server APIs.
+revoke all on public.gift_codes, public.gift_code_redemptions from public, anon, authenticated;
+grant all on public.gift_codes, public.gift_code_redemptions to service_role;
+
 -- settings
 drop policy if exists settings_public_read on public.settings;
 drop policy if exists settings_member_read on public.settings;
 create policy settings_member_read on public.settings for select using (key in (
   'min_deposit','max_deposit','min_withdrawal','max_withdrawal','withdrawal_fee','withdrawals_per_day',
   'income_days','income_drop_days','welcome_bonus','checkin_bonus','streak_7','streak_14','streak_30',
-  'withdrawal_days','withdrawal_start','withdrawal_end','withdrawal_mode','spin_prizes','deposit_bank_1_name',
+  'withdrawal_days','withdrawal_start','withdrawal_end','withdrawal_mode','deposit_bank_1_name',
   'deposit_bank_1_account_number','deposit_bank_1_account_name','deposit_bank_2_name',
   'deposit_bank_2_account_number','deposit_bank_2_account_name','bank_name','account_number',
   'account_name','whatsapp_link','telegram_link','support_link','support_email'
@@ -881,8 +935,9 @@ create policy impersonation_admin_all on public.admin_impersonation_sessions for
 -- ---------------- function grants ----------------
 revoke all on function public.sweep_income(int) from public, anon, authenticated;
 revoke all on function public.approve_deposit(uuid,uuid,text) from public, anon, authenticated;
-revoke all on function public.queue_referral_spin_on_success_deposit() from public, anon, authenticated;
-revoke all on function public.spin_referral_opportunity(uuid,uuid) from public, anon, authenticated;
+revoke all on function public.queue_referral_spin_on_success_deposit() from public, anon, authenticated, service_role;
+revoke all on function public.spin_referral_opportunity(uuid,uuid) from public, anon, authenticated, service_role;
+revoke all on function public.redeem_gift_code(uuid,uuid) from public, anon, authenticated;
 revoke all on function public.reject_deposit(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.approve_withdrawal(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.complete_gateway_withdrawal(uuid,uuid,text) from public, anon, authenticated;
@@ -908,7 +963,7 @@ grant execute on function public.grant_welcome_bonus(uuid,numeric,text) to servi
 grant execute on function public.is_admin() to authenticated, service_role;
 grant execute on function public.sweep_income(int) to service_role;
 grant execute on function public.approve_deposit(uuid,uuid,text) to service_role;
-grant execute on function public.spin_referral_opportunity(uuid,uuid) to service_role;
+grant execute on function public.redeem_gift_code(uuid,uuid) to service_role;
 grant execute on function public.reject_deposit(uuid,uuid,text) to service_role;
 grant execute on function public.approve_withdrawal(uuid,uuid,text) to service_role;
 grant execute on function public.complete_gateway_withdrawal(uuid,uuid,text) to service_role;

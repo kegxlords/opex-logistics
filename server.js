@@ -14,7 +14,6 @@ const handlers = new Map([
   ['/api/checkin', () => import('./api/checkin.js')],
   ['/api/cron', () => import('./api/cron.js')],
   ['/api/network', () => import('./api/network.js')],
-  ['/api/spin', () => import('./api/spin.js')],
   ['/api/units', () => import('./api/units.js')],
   ['/api/wallet', () => import('./api/wallet.js')],
   ['/api/webhooks/mgm', () => import('./api/webhooks/mgm.js')]
@@ -215,7 +214,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Opex Logistics listening on ${HOST}:${PORT}`);
+  console.log(`Tranex listening on ${HOST}:${PORT}`);
 });
 
 function shutdown(signal) {

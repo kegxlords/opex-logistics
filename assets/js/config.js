@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — Configuration
+   TRANEX — Configuration
    Fill SUPABASE_URL + SUPABASE_ANON_KEY to go live.
    Leave blank to run the built-in local engine (fully working).
    ============================================================ */
@@ -7,7 +7,7 @@ window.PINNACLE = {
   SUPABASE_URL: 'https://khzlelahiznpexcixcsu.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_jwnzzTk45cVA3kfJYhAUPg_-08nNCAO',
 
-  BRAND: 'Opex Logistics',
+  BRAND: 'Tranex',
   TZ: 'Africa/Lagos',
 
   /* Locally hosted illustrative property photography.

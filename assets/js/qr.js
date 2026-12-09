@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — self-contained QR encoder (byte mode, ECC L)
+   TRANEX — self-contained QR encoder (byte mode, ECC L)
    No dependency, no network. Renders SVG + exports PNG.
    ============================================================ */
 (function () {

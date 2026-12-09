@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — Data engine (production, no demo data)
+   TRANEX — Data engine (production, no demo data)
    Starts empty. Every record is created by real member activity.
    ============================================================ */
 (function () {
@@ -40,7 +40,7 @@
   function banner(i) {
     const sets = [
       ['#123A8F', '#1F6FEB', '#3D9BFF', 'Riverside Tower', 'Waterfront residences · Lekki Phase 1'],
-      ['#C2186B', '#EC2E86', '#FF6FB0', 'The CSC Collection', 'Six tiers of managed rental income'],
+      ['#C2186B', '#EC2E86', '#FF6FB0', 'The Tranex Collection', 'Six tiers of managed rental income'],
       ['#0B7A4B', '#14A867', '#35D68C', 'Income Every 24 Hours', 'Automatic drops, tracked to the second']
     ];
     const c = sets[i % sets.length];
@@ -54,7 +54,6 @@
     withdrawal_fee: 8, withdrawals_per_day: 2, referral_l1: 10, referral_l2: 3, referral_l3: 1,
     income_days: 30, income_drop_days: '1,2,3,4,5', welcome_bonus: 500, checkin_bonus: 50, streak_7: 5, streak_14: 10, streak_30: 20,
     withdrawal_days: [1, 2, 3, 4, 5, 6, 0], withdrawal_start: '08:00', withdrawal_end: '18:00', withdrawal_mode: 'review', deposit_mode: 'manual',
-    spin_prizes: '[30,50,65,90,125,180,250,300]',
     bank_name: 'Guaranty Trust Bank', account_number: '0123456789', account_name: 'Opex Logistics Ltd',
     whatsapp_link: 'https://chat.whatsapp.com/HdKsgo89Oi1LUBqMbI9Rmp?s=cl&p=a&mlu=4&ilr=4&iam=2', telegram_link: 'https://t.me/pinnacleapartments',
     support_link: 'https://wa.me/2348000000000', support_email: 'care@pinnacleapartments.ng'
@@ -67,7 +66,7 @@
     ['duplex', 'Executive Duplex', 'Duplex', 750000, 70000, 90, 2, 4, 3, 210],
     ['penthouse', 'Sky Penthouse', 'Penthouse', 2000000, 195000, 120, 1, 5, 4, 340]
   ];
-  const INBOUND = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'admin_credit'];
+  const INBOUND = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'gift_code_redemption', 'admin_credit'];
 
   /* ---------------- empty, production-ready seed ---------------- */
   function seed() {
@@ -412,17 +411,20 @@
       if (!g.is_active) throw new Error('This gift code is no longer active.');
       if (g.expires_at && g.expires_at < now()) throw new Error('This gift code has expired.');
       if (g.max_uses && g.used_count >= g.max_uses) throw new Error('This gift code has been fully redeemed.');
-      if (db.redemptions.some(r => r.code_id === g.id && r.user_id === m.id)) throw new Error('You have already redeemed this code.');
+      if (db.redemptions.some(r => r.code_id === g.id)) throw new Error('This gift code has already been redeemed.');
       snapshot('Redeem gift code');
       db.redemptions.push({ id: uid(), code_id: g.id, user_id: m.id, amount: g.amount, created_at: now() });
       g.used_count = (g.used_count || 0) + 1;
-      db.tx.push({ id: uid(), user_id: m.id, type: 'welcome_bonus', amount: g.amount, fee: 0, net_amount: g.amount, description: 'Gift code ' + g.code + ' redeemed', reference: 'GIFT-' + code6(), status: 'completed', created_at: now() });
+      db.tx.push({ id: uid(), user_id: m.id, type: 'gift_code_redemption', amount: g.amount, fee: 0, net_amount: g.amount, description: 'Gift code ' + g.code + ' redeemed', reference: 'GIFT-' + code6(), status: 'completed', created_at: now() });
       save();
       return { amount: g.amount, code: g.code };
     },
     giftHistory() {
       const m = this.me(); if (!m) return [];
-      return db.tx.filter(t => t.user_id === m.id && t.description.indexOf('Gift code') === 0).sort((a, b) => b.created_at - a.created_at);
+      return db.redemptions.filter(r => r.user_id === m.id).map(r => {
+        const gift = db.gift_codes.find(g => g.id === r.code_id);
+        return { id: r.id, code: gift?.code || 'Gift code', amount: r.amount, redeemed_at: r.created_at };
+      }).sort((a, b) => b.redeemed_at - a.redeemed_at);
     },
 
     /* ---- auth ---- */

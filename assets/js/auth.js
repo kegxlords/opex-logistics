@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — Auth controller (production)
+   TRANEX — Auth controller (production)
    login · register · forgot · reset — no demo paths
    ============================================================ */
 (function () {
@@ -49,7 +49,7 @@
           <div class="auth-stage-stats"><span><b>99.8%</b> uptime</span><span><b>24h</b> income cycle</span></div>
         </div>
       </div>
-      <div class="auth-hero-badge">${UI.crest()}<b>OPEX LOGISTICS / CONTROL</b></div>`;
+      <div class="auth-hero-badge">${UI.crest()}<b>TRANEX / CONTROL</b></div>`;
   }
   function eyes() {
     document.querySelectorAll('[data-eye]').forEach(btn => {

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gift Code · Tranex</title>
+<meta name="theme-color" content="#0F1216">
+<meta name="description" content="Redeem a Tranex gift code and view your redemption history.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/theme.css?v=7">
+<link rel="stylesheet" href="assets/css/layout.css?v=7">
+<link rel="stylesheet" href="assets/css/components.css?v=7">
+<link rel="stylesheet" href="assets/css/tranex.css?v=7">
+<link rel="stylesheet" href="assets/css/gift-code.css?v=7">
+</head>
+<body data-page="gift-code">
+<div class="boot" id="boot"><div class="boot-in">
+  <div class="boot-ring"><span class="crest-mark"><svg viewBox="0 0 40 40" role="img" aria-label="Tranex dispatch mark"><path d="M8 8h24v24H8z" fill="none" stroke="#FFB020" stroke-width="2.4"/><path d="M13 14h14M20 14v13" fill="none" stroke="#FFB020" stroke-width="2.6" stroke-linecap="square"/><path d="M15 27h10" fill="none" stroke="#17C3B2" stroke-width="2.2"/></svg></span></div>
+  <div class="boot-txt">Gift code desk</div>
+</div></div>
+<div class="app">
+  <header id="hdr"></header>
+  <main class="main gift-main">
+    <section class="gift-intro rise rise-1">
+      <div class="gift-intro-copy">
+        <span class="eyebrow"><i class="status-lamp status-lamp--amber" aria-hidden="true"></i> Wallet reward</span>
+        <h1>Redeem a <em>Gift Code</em></h1>
+        <p>Enter a code from Tranex. Each code is single-use, and its naira value is credited directly to your available wallet balance.</p>
+      </div>
+      <div class="gift-stamp" aria-hidden="true"><span>₦</span><b>GIFT</b><i>ONE-TIME</i></div>
+    </section>
+
+    <section class="card gift-redeem-card rise rise-2" aria-labelledby="redeemTitle">
+      <div class="gift-section-head"><div><span class="eyebrow">Secure redemption</span><h2 id="redeemTitle">Enter your code</h2></div><span class="gift-lock" aria-hidden="true">ONE-TIME CODE</span></div>
+      <form id="giftRedeemForm" autocomplete="off">
+        <label class="field-row" for="giftCodeInput"><span class="label">Gift code</span>
+          <div class="input-wrap"><input class="input input--code" id="giftCodeInput" name="code" type="text" maxlength="32" placeholder="E.G. TRX-7FA2..." autocapitalize="characters" spellcheck="false" required aria-describedby="giftCodeHint"></div>
+          <div class="hint" id="giftCodeHint">Codes can only be redeemed once. Check the characters before you submit.</div>
+        </label>
+        <button class="btn btn--primary btn--block" id="redeemButton" type="submit">Redeem gift code</button>
+      </form>
+      <div class="gift-notice" id="giftNotice" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="card gift-history-card rise rise-3" aria-labelledby="historyTitle">
+      <div class="gift-section-head"><div><span class="eyebrow">Wallet ledger</span><h2 id="historyTitle">Redemption history</h2></div><button class="btn btn--ghost btn--sm" id="refreshGiftHistory" type="button">Refresh</button></div>
+      <div id="giftHistory" class="gift-history" aria-live="polite"><div class="gift-empty">Loading your redemptions…</div></div>
+    </section>
+  </main>
+  <nav id="nav" aria-label="Member navigation"></nav>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/config.js?v=7"></script>
+<script src="assets/js/store.js?v=7"></script>
+<script src="assets/js/app.js?v=7"></script>
+<script src="assets/js/actions.js?v=7"></script>
+<script src="assets/js/gift-code.js?v=7"></script>
+</body>
+</html>
