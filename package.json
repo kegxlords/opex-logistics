@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Opex Logistics — managed logistics operations with 24-hour rental income distribution.",
+  "description": "Tranex — managed logistics operations with 24-hour rental income distribution.",
   "engines": {
     "node": ">=20"
   },

@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — Operations console controller
+   TRANEX — Operations console controller
    Reads and writes through the authenticated /api/admin endpoint.
    ============================================================ */
 (function () {
@@ -12,7 +12,7 @@
   const VIEW = $('#view');
   const TABS = [
     ['overview', 'Overview'], ['users', 'Members'], ['deposits', 'Deposits'],
-    ['withdrawals', 'Withdrawals'], ['units', 'Residences'], ['settings', 'Settings']
+    ['withdrawals', 'Withdrawals'], ['units', 'Residences'], ['gift_codes', 'Gift Codes'], ['settings', 'Settings']
   ];
   let tab = 'overview';
   let settingsData = {};
@@ -24,6 +24,7 @@
   let queueStatus = 'pending';
   let queueSearch = '';
   let unitsCache = [];
+  let issuedGiftCodes = [];
 
   function message(title, detail, retry) {
     VIEW.innerHTML = `<section class="panel" role="alert">
@@ -253,6 +254,36 @@
       </tbody></table></div>`;
   }
 
+  async function loadGiftCodes() {
+    const data = await request('gift_codes');
+    const codes = data.codes || [];
+    const range = data.range || { min: 30, max: 300 };
+    const issuedText = issuedGiftCodes.map(row => `${row.code} — ${naira(row.amount)}`).join('\n');
+    VIEW.innerHTML = `<div class="view-head"><div><span class="eyebrow">Rewards</span><h1>Gift Codes</h1><p class="c-muted">Issue one-time codes with secure, server-generated values.</p></div><button class="btn btn--ghost btn--sm" data-act="refresh">Refresh</button></div>
+      <section class="panel"><div class="panel-head"><h3>Generate codes</h3><span class="tag tag--soon">${naira(range.min)}–${naira(range.max)} per code</span></div>
+        <p class="c-muted">Each code receives a random whole-naira amount inside the current Settings range. A member can redeem each code once.</p>
+        <form id="giftBatchForm" class="toolbar" style="align-items:end;margin-top:16px"><label class="field-row" style="margin:0;max-width:180px"><span class="label">Number of codes</span><input class="input" name="count" type="number" min="1" max="250" step="1" value="10" required></label><button class="btn btn--blue" type="submit">Generate batch</button></form>
+        ${issuedText ? `<div class="gift-issued"><div class="panel-head"><h3>New codes — copy and share securely</h3><button class="btn btn--ghost btn--sm" data-act="copy-gift-codes">Copy codes</button></div><p class="c-muted">Copy the new batch to share it securely. The issued-code table keeps each code and amount for admin reference.</p><textarea class="input" id="giftIssuedCodes" rows="${Math.min(issuedGiftCodes.length, 12)}" readonly>${esc(issuedText)}</textarea></div>` : ''}
+      </section>
+      <section class="panel"><div class="panel-head"><h3>Issued codes <span class="tag tag--soon">${codes.length}</span></h3></div>
+        ${codes.length ? `<div class="table-scroll"><table class="dt"><thead><tr><th>Code</th><th>Value</th><th>Status</th><th>Issued</th><th></th></tr></thead><tbody>
+        ${codes.slice(0, 100).map(code => { const used = Number(code.used_count || 0) >= Number(code.max_uses || 1); const state = used ? 'Redeemed' : code.is_active ? 'Available' : 'Disabled'; const cls = used ? 'hidden' : code.is_active ? 'live' : 'out'; return `<tr><td><code>${esc(code.code)}</code></td><td class="money">${naira(code.amount)}</td><td><span class="tag tag--${cls}">${state}</span></td><td>${date(code.created_at)}</td><td>${code.is_active && !used ? `<button class="btn btn--ghost btn--xs" data-act="deactivate-gift-code" data-id="${esc(code.id)}">Deactivate</button>` : '—'}</td></tr>`; }).join('')}
+        </tbody></table></div>${codes.length > 100 ? '<p class="c-muted">Showing the latest 100 of 500 loaded codes.</p>' : ''}` : '<p class="c-muted">No gift codes issued yet.</p>'}
+      </section>`;
+    $('#giftBatchForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const submit = event.currentTarget.querySelector('[type="submit"]');
+      const count = Number(new FormData(event.currentTarget).get('count'));
+      submit.disabled = true; submit.textContent = 'Generating…';
+      try {
+        const result = await post('generate_gift_codes', { count });
+        issuedGiftCodes = result.codes || [];
+        UI.toast(result.message || 'Gift codes generated.', 'ok');
+        await render('gift_codes');
+      } catch (error) { UI.toast(error.message || 'Could not generate gift codes.', 'err'); submit.disabled = false; submit.textContent = 'Generate batch'; }
+    });
+  }
+
   async function loadSettings() {
     const data = await request('settings');
     settingsData = data.settings || {};
@@ -263,10 +294,10 @@
       ['withdrawal_fee', 'Withdrawal fee (%)'], ['withdrawals_per_day', 'Withdrawals per day'],
       ['referral_l1', 'Referral level 1 (%)'], ['referral_l2', 'Referral level 2 (%)'], ['referral_l3', 'Referral level 3 (%)'],
       ['income_days', 'Income duration (days)'], ['welcome_bonus', 'Welcome bonus'], ['checkin_bonus', 'Check-in bonus'],
+      ['gift_code_min_amount', 'Gift-code minimum value (₦)'], ['gift_code_max_amount', 'Gift-code maximum value (₦)'],
       ['withdrawal_days', 'Withdrawal days (0=Sun, 1=Mon … 6=Sat)'],
       ['income_drop_days', 'Income drop days (0=Sun, 1=Mon … 6=Sat)'],
       ['deposit_mode', 'Deposit processing mode'],
-      ['spin_prizes', 'Spin & Win prize amounts (NGN)'],
       ['withdrawal_mode', 'Withdrawal processing mode'],
       ['withdrawal_start', 'Withdrawal start (WAT)'], ['withdrawal_end', 'Withdrawal end (WAT)'],
       ['deposit_bank_1_name', 'Deposit option 1 bank'], ['deposit_bank_1_account_number', 'Deposit option 1 account number'], ['deposit_bank_1_account_name', 'Deposit option 1 account name'],
@@ -279,14 +310,12 @@
         const isDepositField = /^deposit_bank_[12]_(name|account_number|account_name)$/.test(key);
         const isAccountNumber = /^deposit_bank_[12]_account_number$/.test(key);
         const isNumeric = /^(min_|max_|withdrawal_fee$|withdrawals_per_day$|referral_|income_days$|welcome_bonus$|checkin_bonus$)/.test(key);
+        if (key === 'gift_code_min_amount' || key === 'gift_code_max_amount') {
+          const fallback = key === 'gift_code_min_amount' ? '30' : '300';
+          return `<label class="field-row"><span class="label">${esc(label)}</span><input class="input" name="${key}" type="number" min="1" max="1000000" step="1" value="${esc(settingsData[key] ?? fallback)}" required><small class="c-muted">Whole naira amounts only, from ₦1 to ₦1,000,000. The bounds apply to newly generated codes.</small></label>`;
+        }
         if (key === 'deposit_mode') return `<label class="field-row"><span class="label">${esc(label)}</span><select class="input" name="deposit_mode"><option value="manual" ${settingsData[key] !== 'gateway' ? 'selected' : ''}>Manual bank transfer</option><option value="gateway" ${settingsData[key] === 'gateway' ? 'selected' : ''} ${depositGatewayConfigured ? '' : 'disabled'}>Automatic MGM Pay checkout</option></select><small class="c-muted">${depositGatewayConfigured ? 'MGM Pay is configured. Members are sent to secure checkout; manual mode shows the bank details below.' : 'Configure all MGM Pay server environment variables before enabling automatic deposits.'}</small></label>`;
         if (key === 'withdrawal_mode') return `<label class="field-row"><span class="label">${esc(label)}</span><select class="input" name="withdrawal_mode"><option value="gateway" ${settingsData[key] === 'gateway' ? 'selected' : ''}>Direct gateway</option><option value="review" ${settingsData[key] === 'review' || !settingsData[key] ? 'selected' : ''}>Admin review before gateway</option><option value="manual" ${settingsData[key] === 'manual' ? 'selected' : ''}>Manual processing</option></select><small class="c-muted">Gateway modes require the MGM Pay server variables. Manual mode never calls the gateway.</small></label>`;
-        if (key === 'spin_prizes') {
-          let amounts = settingsData[key];
-          try { if (typeof amounts === 'string') amounts = JSON.parse(amounts); } catch { amounts = null; }
-          if (!Array.isArray(amounts) || !amounts.length) amounts = [30, 50, 65, 90, 125, 180, 250, 300];
-          return `<label class="field-row"><span class="label">${esc(label)}</span><input class="input" name="spin_prizes" value="${esc(amounts.join(', '))}" placeholder="30, 50, 65, 90, 125, 180, 250, 300"><small class="c-muted">Enter 2–16 amounts separated by commas. Each wheel segment is equally likely; maximum ₦1,000,000 per amount.</small></label>`;
-        }
         return `<label class="field-row"><span class="label">${esc(label)}</span><input class="input" name="${key}" value="${esc(settingsData[key] ?? '')}" placeholder="${key.endsWith('_days') && key !== 'income_days' ? '1,2,3,4,5' : ''}" ${isNumeric ? 'type="number" step="any"' : ''} ${isAccountNumber ? 'inputmode="numeric" pattern="[0-9]{10}" maxlength="10"' : ''} ${isDepositField && settingsData.deposit_mode !== 'gateway' ? 'required' : ''}></label>`;
       }).join('')}
       </div><button class="btn btn--blue" type="submit" style="margin-top:18px">Save settings</button></form></section>`;
@@ -308,6 +337,7 @@
       else if (tab === 'deposits') await loadQueue('deposit');
       else if (tab === 'withdrawals') await loadQueue('withdrawal');
       else if (tab === 'units') await loadUnits();
+      else if (tab === 'gift_codes') await loadGiftCodes();
       else if (tab === 'settings') await loadSettings();
     } catch (e) {
       if (e.status === 401) {
@@ -402,6 +432,17 @@
       }
       if (action === 'unit-status') {
         await refreshAfter('unit_status', { id: el.dataset.id, status: el.dataset.status }); return;
+      }
+      if (action === 'deactivate-gift-code') {
+        if (!window.confirm('Deactivate this unused gift code? It cannot be redeemed after deactivation.')) return;
+        await refreshAfter('deactivate_gift_code', { id: el.dataset.id }, 'Gift code deactivated.'); return;
+      }
+      if (action === 'copy-gift-codes') {
+        const text = issuedGiftCodes.map(row => `${row.code}\t${naira(row.amount)}`).join('\n');
+        if (!text) { UI.toast('There are no newly generated codes to copy.', 'warn'); return; }
+        try { await navigator.clipboard.writeText(text); UI.toast('Codes copied to clipboard.', 'ok'); }
+        catch { window.prompt('Copy these codes:', text); }
+        return;
       }
       if (action === 'signout') {
         if (currentPreviewId) await endPreview(false);

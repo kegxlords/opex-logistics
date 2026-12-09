@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — UI kit + shell + guard
+   TRANEX — UI kit + shell + guard
    ============================================================ */
 (function () {
   'use strict';
@@ -153,7 +153,7 @@
   const NAV = [
     ['dashboard.html', 'home', 'Board'],
     ['packages.html', 'building', 'Packages'],
-    ['spin.html', 'gift', 'Spin & Win'],
+    ['gift-code.html', 'gift', 'Gift Code'],
     ['rents.html', 'rents', 'Fleet'],
     ['profile.html', 'user', 'Account']
   ];
@@ -184,7 +184,7 @@
     const impersonating = Store.impersonating && Store.impersonating();
     h.innerHTML = `<div class="header-in">
       ${back ? `<a class="back-btn" href="${back}" aria-label="Back">${icon('back')}</a>` : ''}
-      <a class="crest" href="dashboard.html">${crest()}<span class="crest-txt"><b>Opex Logistics</b><i>Dispatch network</i></span></a>
+      <a class="crest" href="dashboard.html">${crest()}<span class="crest-txt"><b>Tranex</b><i>Dispatch network</i></span></a>
       ${title ? `<span class="header-title">${esc(title)}</span>` : ''}
       <div class="dispatch-data" aria-label="Dispatch timing">
         <span class="dispatch-readout"><small>WAT</small><b id="watClock">--:--:--</b></span>
@@ -214,10 +214,10 @@
     const n = document.getElementById('nav'); if (!n) return;
     n.className = 'nav';
     const renderItem = ([href, ic, label]) =>
-      `<a class="nav-item ${href === active ? 'on' : ''} ${href === 'spin.html' ? 'nav-item--spin' : ''}" href="${href}">${icon(ic)}<span>${label}</span></a>`;
-    const spinIndex = NAV.findIndex(([href]) => href === 'spin.html');
-    if (spinIndex < 0) { n.innerHTML = NAV.map(renderItem).join(''); return; }
-    n.innerHTML = `<div class="nav-group nav-group--left">${NAV.slice(0, spinIndex).map(renderItem).join('')}</div>${renderItem(NAV[spinIndex])}<div class="nav-group nav-group--right">${NAV.slice(spinIndex + 1).map(renderItem).join('')}</div>`;
+      `<a class="nav-item ${href === active ? 'on' : ''} ${href === 'gift-code.html' ? 'nav-item--gift' : ''}" href="${href}">${icon(ic)}<span>${label}</span></a>`;
+    const giftIndex = NAV.findIndex(([href]) => href === 'gift-code.html');
+    if (giftIndex < 0) { n.innerHTML = NAV.map(renderItem).join(''); return; }
+    n.innerHTML = `<div class="nav-group nav-group--left">${NAV.slice(0, giftIndex).map(renderItem).join('')}</div>${renderItem(NAV[giftIndex])}<div class="nav-group nav-group--right">${NAV.slice(giftIndex + 1).map(renderItem).join('')}</div>`;
   }
 
   /* ---------------- care + notifications ---------------- */
@@ -236,7 +236,7 @@
   function bellSheet() {
     const tx = Store.transactions().slice(0, 8);
     const rows = tx.length ? tx.map(t => {
-      const inbound = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'admin_credit'].includes(t.type);
+      const inbound = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'gift_code_redemption', 'admin_credit'].includes(t.type);
       const ic = t.type === 'rental_income' ? 'in' : t.type === 'withdrawal' ? 'out' : t.type === 'lease_purchase' ? 'building' : 'gift';
       const cls = t.type === 'lease_purchase' ? 'rent' : t.type === 'withdrawal' ? 'out' : inbound ? 'in' : 'bonus';
       return `<div class="row"><span class="row-ic row-ic--${cls}">${icon(ic)}</span>

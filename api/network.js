@@ -10,6 +10,14 @@ export default async function handler(req, res) {
   try {
     const u = await user(req);
 
+    if (req.method === 'GET' && req.query?.view === 'gift_history') {
+      const { data, error } = await sb.from('gift_code_redemptions')
+        .select('id,code,amount,redeemed_at').eq('user_id', u.id)
+        .order('redeemed_at', { ascending: false }).limit(50);
+      if (error) throw new Error(error.message);
+      return ok(res, { redemptions: data || [] });
+    }
+
     if (req.method === 'GET') {
       const cols = 'id,full_name,created_at,has_funded,total_funded';
       const [l1, l2, l3, me, comm, s] = await Promise.all([
@@ -40,9 +48,12 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const b = body(req);
       if (b.action !== 'redeem') throw new Error('Unknown action.');
+      if (u.impersonated) throw new Error('Gift-code redemption is unavailable during administrator preview.');
       const code = String(b.code || '').trim().toUpperCase();
       if (!code) throw new Error('Enter a gift code.');
-      const { data: g } = await sb.from('gift_codes').select('*').eq('code', code).maybeSingle();
+      const { data: g, error: codeError } = await sb.from('gift_codes')
+        .select('id,code,amount,is_active,used_count,max_uses,expires_at').eq('code', code).maybeSingle();
+      if (codeError) throw new Error(codeError.message);
       if (!g) throw new Error('That gift code is not valid.');
       if (!g.is_active) throw new Error('This gift code is no longer active.');
       if (g.expires_at && new Date(g.expires_at) < new Date()) throw new Error('This gift code has expired.');
@@ -50,9 +61,11 @@ export default async function handler(req, res) {
       const { data: used } = await sb.from('gift_code_redemptions').select('id').eq('code_id', g.id).eq('user_id', u.id).maybeSingle();
       if (used) throw new Error('You have already redeemed this code.');
 
-      const { error } = await sb.rpc('redeem_gift_code', { p_user: u.id, p_code: g.id });
+      const { data: credited, error } = await sb.rpc('redeem_gift_code', { p_user: u.id, p_code: g.id });
       if (error) throw new Error(error.message);
-      return ok(res, { amount: Number(g.amount), message: `₦${Number(g.amount).toLocaleString()} credited.` });
+      const amount = Number(credited);
+      if (!Number.isFinite(amount) || amount <= 0) throw new Error('The gift code was redeemed, but its credit could not be confirmed. Check your wallet history.');
+      return ok(res, { amount, message: `₦${amount.toLocaleString()} credited.` });
     }
 
     return fail(res, 'Method not allowed.', 405);

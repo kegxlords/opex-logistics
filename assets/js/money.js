@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — Deposit & Withdraw pages
+   TRANEX — Deposit & Withdraw pages
    ============================================================ */
 (function () {
   'use strict';

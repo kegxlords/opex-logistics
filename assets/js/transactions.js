@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — Transaction ledger
+   TRANEX — Transaction ledger
    ============================================================ */
 (function () {
   'use strict';
@@ -9,7 +9,7 @@
   const TYPES = [
     ['all', 'All'], ['deposit', 'Deposits'], ['withdrawal', 'Withdrawals'],
     ['rental_income', 'Income'], ['checkin_bonus', 'Attendance'],
-    ['referral_commission', 'Commissions'], ['spin_reward', 'Spin & Win'], ['lease_purchase', 'Leases']
+    ['referral_commission', 'Commissions'], ['gift_code_redemption', 'Gift Codes'], ['lease_purchase', 'Leases']
   ];
   let filter = 'all', query = '';
 

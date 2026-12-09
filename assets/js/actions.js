@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — shared money & reward flows
+   TRANEX — shared money & reward flows
    Used by the dedicated pages and reachable from anywhere.
    ============================================================ */
 (function () {

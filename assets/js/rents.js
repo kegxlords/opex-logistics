@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — Rented residences
+   TRANEX — Rented residences
    ============================================================ */
 (function () {
   'use strict';

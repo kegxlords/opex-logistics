@@ -1,5 +1,5 @@
-import { createHash, randomBytes } from 'node:crypto';
-import { admin, requireAdmin, ok, fail, body, num, submitWithdrawalGateway } from './_core.js';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { admin, requireAdmin, ok, fail, body, num, settingsMap, submitWithdrawalGateway } from './_core.js';
 
 const hashToken = token => createHash('sha256').update(String(token)).digest('hex');
 const queueStatuses = new Set(['all', 'pending', 'completed', 'rejected']);
@@ -16,21 +16,21 @@ const validDays = value => {
   const days = String(value || '').split(',').map(v => Number(v.trim()));
   return days.length > 0 && days.every(Number.isInteger) && days.every(v => v >= 0 && v <= 6) && new Set(days).size === days.length;
 };
-const parseSpinPrizes = value => {
-  let amounts;
-  if (Array.isArray(value)) amounts = value.map(String);
-  else {
-    const raw = String(value ?? '').trim();
-    try { amounts = raw.startsWith('[') ? JSON.parse(raw).map(String) : raw.split(',').map(v => v.trim()); }
-    catch { throw new Error('Spin prizes must be 2–16 comma-separated NGN amounts.'); }
-  }
-  if (amounts.length < 2 || amounts.length > 16 || amounts.some(v => !/^\d+(?:\.\d{1,2})?$/.test(String(v).trim())))
-    throw new Error('Spin prizes must be 2–16 positive NGN amounts with no more than two decimal places.');
-  const numbers = amounts.map(Number);
-  if (numbers.some(v => !Number.isFinite(v) || v <= 0 || v > 1000000))
-    throw new Error('Each spin prize must be greater than ₦0 and no more than ₦1,000,000.');
-  return JSON.stringify(numbers);
+const giftCodeRange = (settings, overrides = {}) => {
+  const bound = (key, fallback) => {
+    const value = String(overrides[key] ?? settings[key] ?? fallback).trim();
+    if (!/^\d+$/.test(value)) throw new Error('Gift-code bounds must be whole naira amounts.');
+    const amount = Number(value);
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1000000)
+      throw new Error('Gift-code bounds must be between ₦1 and ₦1,000,000.');
+    return amount;
+  };
+  const min = bound('gift_code_min_amount', '30');
+  const max = bound('gift_code_max_amount', '300');
+  if (min > max) throw new Error('The minimum gift-code amount cannot be greater than the maximum.');
+  return { min, max };
 };
+const makeGiftCode = () => 'TRX-' + randomBytes(8).toString('hex').toUpperCase();
 
 export default async function handler(req, res) {
   const sb = admin();
@@ -133,7 +133,18 @@ export default async function handler(req, res) {
       if (view === 'settings') {
         const { data } = await sb.from('settings').select('*');
         const map = {}; (data || []).forEach(r => { map[r.key] = r.value; });
+        delete map.spin_prizes;
         return ok(res, { settings: map, deposit_gateway_configured: depositGatewayConfigured() });
+      }
+
+      if (view === 'gift_codes') {
+        const [codesResult, settings] = await Promise.all([
+          sb.from('gift_codes').select('id,code,amount,is_active,used_count,max_uses,expires_at,created_at')
+            .order('created_at', { ascending: false }).limit(500),
+          settingsMap(sb)
+        ]);
+        if (codesResult.error) throw new Error(codesResult.error.message);
+        return ok(res, { codes: codesResult.data || [], range: giftCodeRange(settings) });
       }
 
       throw new Error('Unknown view.');
@@ -145,6 +156,45 @@ export default async function handler(req, res) {
       const p = b.payload || {};
 
       switch (a) {
+        case 'generate_gift_codes': {
+          const count = Number(p.count);
+          if (!Number.isInteger(count) || count < 1 || count > 250) throw new Error('Generate between 1 and 250 gift codes at a time.');
+          const settings = await settingsMap(sb);
+          const range = giftCodeRange(settings);
+          let issued = null;
+          for (let attempt = 0; attempt < 3 && !issued; attempt++) {
+            const seen = new Set();
+            const rows = Array.from({ length: count }, () => {
+              let code;
+              do { code = makeGiftCode(); } while (seen.has(code));
+              seen.add(code);
+              return { code, amount: randomInt(range.min, range.max + 1), created_by: actor.id };
+            });
+            const result = await sb.from('gift_codes').insert(rows)
+              .select('id,code,amount,is_active,used_count,max_uses,expires_at,created_at');
+            if (!result.error) issued = result.data || [];
+            else if (result.error.code !== '23505') throw new Error(result.error.message);
+          }
+          if (!issued) throw new Error('A unique gift-code batch could not be created. Please try again.');
+          const { error: auditError } = await sb.from('audit_log').insert({
+            actor: actor.id, action: 'generate_gift_codes',
+            meta: { count, min_amount: range.min, max_amount: range.max }
+          });
+          if (auditError) console.error('[Admin gift-code audit failed]', auditError.message);
+          return ok(res, { codes: issued, message: `${issued.length} gift code${issued.length === 1 ? '' : 's'} generated.` });
+        }
+
+        case 'deactivate_gift_code': {
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id || '')))
+            throw new Error('A valid gift-code id is required.');
+          const { data, error } = await sb.from('gift_codes').update({ is_active: false })
+            .eq('id', p.id).eq('is_active', true).eq('used_count', 0).select('id').maybeSingle();
+          if (error) throw new Error(error.message);
+          if (!data) throw new Error('This gift code is already used, inactive, or unavailable.');
+          await sb.from('audit_log').insert({ actor: actor.id, action: 'deactivate_gift_code', target: p.id });
+          return ok(res, { message: 'Gift code deactivated.' });
+        }
+
         case 'approve_deposit': {
           const { error } = await sb.rpc('approve_deposit', { p_tx: p.id, p_admin: actor.id, p_note: p.note || null });
           if (error) throw new Error(error.message);
@@ -291,7 +341,13 @@ export default async function handler(req, res) {
           if (p.withdrawal_mode !== undefined && !withdrawalModes.has(String(p.withdrawal_mode))) throw new Error('Withdrawal mode must be gateway, review, or manual.');
           if (p.deposit_mode !== undefined && !depositModes.has(String(p.deposit_mode))) throw new Error('Deposit mode must be gateway or manual.');
           if (p.deposit_mode === 'gateway' && !depositGatewayConfigured()) throw new Error('Cannot enable automatic deposits until all MGM Pay server environment variables are configured.');
-          const rows = Object.entries(p).map(([key, value]) => ({ key, value: key === 'spin_prizes' ? parseSpinPrizes(value) : String(value) }));
+          if (p.gift_code_min_amount !== undefined || p.gift_code_max_amount !== undefined) {
+            const current = await settingsMap(sb);
+            const range = giftCodeRange(current, p);
+            p.gift_code_min_amount = String(range.min);
+            p.gift_code_max_amount = String(range.max);
+          }
+          const rows = Object.entries(p).filter(([key]) => key !== 'spin_prizes').map(([key, value]) => ({ key, value: String(value) }));
           if (!rows.length) throw new Error('Nothing to save.');
           const { error } = await sb.from('settings').upsert(rows, { onConflict: 'key' });
           if (error) throw new Error(error.message);

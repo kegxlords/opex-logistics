@@ -1,5 +1,5 @@
 /* ============================================================
-   CSC APARTMENTS — first-run notice on the login page
+   TRANEX — first-run notice on the login page
    Shows only when the store holds zero accounts.
    ============================================================ */
 (function () {
