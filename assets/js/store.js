@@ -57,8 +57,8 @@
     deposit_bank_1_name: 'KUDA BANK', deposit_bank_1_account_number: '2072314340', deposit_bank_1_account_name: 'SALANG LAWO ESBORN',
     deposit_bank_2_name: '', deposit_bank_2_account_number: '', deposit_bank_2_account_name: '',
     bank_name: 'KUDA BANK', account_number: '2072314340', account_name: 'SALANG LAWO ESBORN',
-    whatsapp_link: 'https://chat.whatsapp.com/HdKsgo89Oi1LUBqMbI9Rmp?s=cl&p=a&mlu=4&ilr=4&iam=2', telegram_link: 'https://t.me/pinnacleapartments',
-    support_link: 'https://wa.me/2348000000000', support_email: 'care@pinnacleapartments.ng'
+    whatsapp_link: 'https://chat.whatsapp.com/EODQuSbCyqM0OJjq75A4YP?s=cl&p=a&iam=2', telegram_link: 'https://t.me/pinnacleapartments',
+    support_link: 'https://wa.me/2348088672289', support_email: 'care@pinnacleapartments.ng'
   };
   const UNIT_SEED = [
     ['vip-1', 'VIP 1', 'VIP 1', 1000, 750, 2, 2147483647, 1, 1, 0],

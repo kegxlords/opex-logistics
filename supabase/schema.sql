@@ -196,11 +196,11 @@ insert into public.settings (key,value) values
 	 ('gift_code_min_amount','30'),('gift_code_max_amount','300'),
 		('bank_name','KUDA BANK'),('account_number','2072314340'),
 		('account_name','SALANG LAWO ESBORN'),
-	('whatsapp_link','https://chat.whatsapp.com/HdKsgo89Oi1LUBqMbI9Rmp?s=cl&p=a&mlu=4&ilr=4&iam=2'),
-	('telegram_link','https://t.me/pinnacleapartments'),
-	('support_link','https://wa.me/2348000000000'),
-	('support_email','care@pinnacleapartments.ng')
-on conflict (key) do nothing;
+		('whatsapp_link','https://chat.whatsapp.com/EODQuSbCyqM0OJjq75A4YP?s=cl&p=a&iam=2'),
+		('telegram_link','https://t.me/pinnacleapartments'),
+		('support_link','https://wa.me/2348088672289'),
+		('support_email','care@pinnacleapartments.ng')
+	on conflict (key) do nothing;
 
 -- ---------------- Spin & Win opportunities ----------------
 create table if not exists public.spin_opportunities (

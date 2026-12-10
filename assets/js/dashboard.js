@@ -20,13 +20,13 @@
         <p>Your active leases are on route. Income drops automatically every 24 hours.</p>
       </div>
       <div class="welcome-body">
-        <p class="welcome-note">Join the crew channel for payout alerts, new unit releases and direct help from our care team.</p>
+        <p class="welcome-note">Join the Tranex WhatsApp group for payout alerts, new unit releases and community updates. Contact customer service on WhatsApp at 08088672289.</p>
         <div class="welcome-actions">
           <a class="wa-btn wa-btn--wa" href="${esc(s.whatsapp_link)}" target="_blank" rel="noopener">
             ${icon('wa')}<span>Join WhatsApp Group<small>Payout alerts &amp; community</small></span>${icon('chev')}
           </a>
           <button class="wa-btn wa-btn--cs" id="wCare" type="button">
-            ${icon('headset')}<span>Customer Service<small>Live chat · ${esc(s.support_email)}</small></span>${icon('chev')}
+            ${icon('headset')}<span>Customer Service<small>WhatsApp · 08088672289</small></span>${icon('chev')}
           </button>
         </div>
         <button class="welcome-skip" data-close type="button">Enter dispatch board</button>

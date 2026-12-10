@@ -227,7 +227,7 @@
       <div class="sheet-head"><h3>${icon('headset')} Customer Care</h3><button class="modal-x" data-close style="position:static">${icon('x')}</button></div>
       <p class="c-muted" style="font-size:13px;font-weight:600;margin-bottom:16px">Our team responds within minutes during business hours. Reach us on any channel below.</p>
       <div class="welcome-actions">
-        <a class="wa-btn wa-btn--wa" href="${esc(s.support_link)}" target="_blank" rel="noopener">${icon('wa')}<span>WhatsApp Care<small>${esc(s.support_email)}</small></span>${icon('chev')}</a>
+        <a class="wa-btn wa-btn--wa" href="${esc(s.support_link)}" target="_blank" rel="noopener">${icon('wa')}<span>WhatsApp Care<small>08088672289</small></span>${icon('chev')}</a>
         <a class="wa-btn wa-btn--cs" href="${esc(s.telegram_link)}" target="_blank" rel="noopener">${icon('refer')}<span>Telegram Channel<small>Announcements &amp; support</small></span>${icon('chev')}</a>
         <a class="wa-btn" style="background:var(--g-pink);box-shadow:var(--sh-pink)" href="mailto:${esc(s.support_email)}">${icon('mail')}<span>Email Us<small>${esc(s.support_email)}</small></span>${icon('chev')}</a>
       </div>`, 'sheet');

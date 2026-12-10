@@ -44,7 +44,7 @@
     const s = Store.settings();
 
     document.getElementById('channels').innerHTML = `
-      <a class="wa-btn wa-btn--wa" href="${esc(s.support_link)}" target="_blank" rel="noopener">${icon('wa')}<span>WhatsApp Care<small>Fastest response</small></span>${icon('chev')}</a>
+      <a class="wa-btn wa-btn--wa" href="${esc(s.support_link)}" target="_blank" rel="noopener">${icon('wa')}<span>WhatsApp Care<small>08088672289 · Fastest response</small></span>${icon('chev')}</a>
       <a class="wa-btn wa-btn--cs" href="${esc(s.telegram_link)}" target="_blank" rel="noopener">${icon('refer')}<span>Telegram Channel<small>Announcements &amp; help</small></span>${icon('chev')}</a>
       <a class="wa-btn" style="background:var(--g-pink);box-shadow:var(--sh-pink)" href="mailto:${esc(s.support_email)}">${icon('mail')}<span>Email Us<small>${esc(s.support_email)}</small></span>${icon('chev')}</a>`;
 
