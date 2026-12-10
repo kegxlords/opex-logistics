@@ -226,13 +226,13 @@ create index if not exists spin_opportunities_user_history_idx
   on public.spin_opportunities (user_id, spun_at desc) where spun_at is not null;
 
 -- ---------------- unit seed ----------------
-insert into public.units (slug,name,tier,price,daily_yield,duration_days,purchase_limit,bedrooms,bathrooms,sqm,status,sort_order,amenities,description) values
- ('studio','Studio Suite','Studio',15000,1200,30,5,1,1,34,'live',0,'{"24/7 Power","Fibre WiFi","Secure Parking"}','Fully serviced and professionally managed.'),
- ('one-bed','One-Bedroom Residence','1 Bedroom',45000,3800,45,5,1,1,58,'live',1,'{"24/7 Power","Fibre WiFi","CCTV","Secure Parking"}','Fully serviced and professionally managed.'),
- ('two-bed','Two-Bedroom Terrace','2 Bedroom',120000,10500,60,4,2,2,96,'live',2,'{"24/7 Power","Fibre WiFi","CCTV","Water Treatment"}','Fully serviced and professionally managed.'),
- ('three-bed','Three-Bedroom Maisonette','3 Bedroom',300000,27000,75,3,3,2,142,'live',3,'{"24/7 Power","Fibre WiFi","CCTV","Pool","Gym"}','Fully serviced and professionally managed.'),
- ('duplex','Executive Duplex','Duplex',750000,70000,90,2,4,3,210,'upcoming',4,'{"24/7 Power","Fibre WiFi","CCTV","Pool","Gym","Concierge"}','Fully serviced and professionally managed.'),
- ('penthouse','Sky Penthouse','Penthouse',2000000,195000,120,1,5,4,340,'live',5,'{"24/7 Power","Fibre WiFi","CCTV","Pool","Gym","Concierge"}','Fully serviced and professionally managed.')
+insert into public.units (slug,name,tier,price,daily_yield,duration_days,income_drop_days,purchase_limit,status,sort_order,description) values
+ ('vip-1','VIP 1','VIP 1',1000,750,2,'0,1,2,3,4,5,6',2147483647,'live',0,'₦1,000 package · 2-day cycle · ₦1,500 total earnings.'),
+ ('vip-2','VIP 2','VIP 2',4000,2000,3,'0,1,2,3,4,5,6',2147483647,'live',1,'₦4,000 package · 3-day cycle · ₦6,000 total earnings.'),
+ ('vip-3','VIP 3','VIP 3',10000,3000,5,'0,1,2,3,4,5,6',2147483647,'live',2,'₦10,000 package · 5-day cycle · ₦15,000 total earnings.'),
+ ('vip-4','VIP 4','VIP 4',30000,5000,7,'0,1,2,3,4,5,6',2147483647,'live',3,'₦30,000 package · 7-day cycle · ₦35,000 total earnings.'),
+ ('vip-5','VIP 5','VIP 5',80000,10000,10,'0,1,2,3,4,5,6',2147483647,'live',4,'₦80,000 package · 10-day cycle · ₦100,000 total earnings.'),
+ ('vip-6','VIP 6','VIP 6',40000,800,60,'0,1,2,3,4,5,6',2147483647,'live',5,'₦40,000 package · 60-day cycle · ₦48,000 total earnings.')
 on conflict (slug) do nothing;
 
 -- Snapshot the terms active at lease creation so later catalogue edits only
