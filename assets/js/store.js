@@ -52,7 +52,7 @@
   const DEFAULT_SETTINGS = {
     min_deposit: 3000, max_deposit: 5000000, min_withdrawal: 700, max_withdrawal: 3000000,
     withdrawal_fee: 10, withdrawals_per_day: 2, referral_l1: 10, referral_l2: 0, referral_l3: 0,
-    income_days: 30, income_drop_days: '1,2,3,4,5', welcome_bonus: 500, checkin_bonus: 50, streak_7: 5, streak_14: 10, streak_30: 20,
+    income_days: 30, income_drop_days: '1,2,3,4,5', welcome_bonus: 100, checkin_bonus: 50, streak_7: 5, streak_14: 10, streak_30: 20,
     withdrawal_days: [1, 2, 3, 4, 5, 6, 0], withdrawal_start: '10:00', withdrawal_end: '17:00', withdrawal_mode: 'review', deposit_mode: 'manual',
     deposit_bank_1_name: 'KUDA BANK', deposit_bank_1_account_number: '2072314340', deposit_bank_1_account_name: 'SALANG LAWO ESBORN',
     deposit_bank_2_name: '', deposit_bank_2_account_number: '', deposit_bank_2_account_name: '',
