@@ -184,7 +184,7 @@ insert into public.settings (key,value) values
  ('min_withdrawal','700'),('max_withdrawal','3000000'),
  ('withdrawal_fee','10'),('withdrawals_per_day','2'),
  ('referral_l1','10'),('referral_l2','0'),('referral_l3','0'),
- ('income_days','30'),('income_drop_days','1,2,3,4,5'),('welcome_bonus','500'),('checkin_bonus','50'),
+ ('income_days','30'),('income_drop_days','1,2,3,4,5'),('welcome_bonus','100'),('checkin_bonus','50'),
  ('streak_7','5'),('streak_14','10'),('streak_30','20'),
 	('withdrawal_days','0,1,2,3,4,5,6'),
 	 ('withdrawal_start','10:00'),('withdrawal_end','17:00'),
