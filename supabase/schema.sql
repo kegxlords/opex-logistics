@@ -45,31 +45,6 @@ create table if not exists public.units (
   created_at timestamptz default now()
 );
 
-create or replace function public.vip_package_rank(p_label text)
-returns int language sql immutable parallel safe as $$
-  select substring(coalesce(p_label, '') from '(?i)VIP[[:space:]_-]*([0-9]+)')::int
-$$;
-
-create or replace function public.enforce_vip5_package_terms()
-returns trigger language plpgsql set search_path = public as $$
-declare v_rank int;
-begin
-  v_rank := greatest(
-    coalesce(public.vip_package_rank(new.tier), 0),
-    coalesce(public.vip_package_rank(new.name), 0)
-  );
-  if v_rank >= 5 then
-    new.daily_yield := round(new.price * 0.20, 2);
-    new.duration_days := 10;
-    new.income_drop_days := '0,1,2,3,4,5,6';
-  end if;
-  return new;
-end $$;
-
-drop trigger if exists enforce_vip5_package_terms on public.units;
-create trigger enforce_vip5_package_terms before insert or update on public.units
-for each row execute function public.enforce_vip5_package_terms();
-
 create table if not exists public.leases (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
@@ -206,17 +181,21 @@ create index if not exists admin_impersonation_lookup_idx
 -- ---------------- settings seed ----------------
 insert into public.settings (key,value) values
  ('min_deposit','3000'),('max_deposit','5000000'),
- ('min_withdrawal','2000'),('max_withdrawal','3000000'),
- ('withdrawal_fee','8'),('withdrawals_per_day','2'),
- ('referral_l1','10'),('referral_l2','3'),('referral_l3','1'),
+ ('min_withdrawal','700'),('max_withdrawal','3000000'),
+ ('withdrawal_fee','10'),('withdrawals_per_day','2'),
+ ('referral_l1','10'),('referral_l2','0'),('referral_l3','0'),
  ('income_days','30'),('income_drop_days','1,2,3,4,5'),('welcome_bonus','500'),('checkin_bonus','50'),
  ('streak_7','5'),('streak_14','10'),('streak_30','20'),
 	('withdrawal_days','0,1,2,3,4,5,6'),
-	('withdrawal_start','08:00'),('withdrawal_end','18:00'),
- ('withdrawal_mode','review'),
- ('gift_code_min_amount','30'),('gift_code_max_amount','300'),
-	('bank_name','Guaranty Trust Bank'),('account_number','0123456789'),
-	('account_name','Opex Logistics Ltd'),
+	 ('withdrawal_start','10:00'),('withdrawal_end','17:00'),
+	 ('withdrawal_mode','review'),
+	 ('deposit_mode','manual'),
+	 ('deposit_bank_1_name','KUDA BANK'),('deposit_bank_1_account_number','2072314340'),
+	 ('deposit_bank_1_account_name','SALANG LAWO ESBORN'),
+	 ('deposit_bank_2_name',''),('deposit_bank_2_account_number',''),('deposit_bank_2_account_name',''),
+	 ('gift_code_min_amount','30'),('gift_code_max_amount','300'),
+		('bank_name','KUDA BANK'),('account_number','2072314340'),
+		('account_name','SALANG LAWO ESBORN'),
 	('whatsapp_link','https://chat.whatsapp.com/HdKsgo89Oi1LUBqMbI9Rmp?s=cl&p=a&mlu=4&ilr=4&iam=2'),
 	('telegram_link','https://t.me/pinnacleapartments'),
 	('support_link','https://wa.me/2348000000000'),

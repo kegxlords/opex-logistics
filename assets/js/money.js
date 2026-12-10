@@ -94,7 +94,7 @@
       document.getElementById('rules').innerHTML = `
         <div class="rule"><div class="k">Minimum</div><div class="v">${naira(r.min)}</div></div>
         <div class="rule"><div class="k">Maximum</div><div class="v">${naira(r.max)}</div></div>
-        <div class="rule"><div class="k">Fee</div><div class="v c-red">${s.withdrawal_fee}%</div></div>
+        <div class="rule"><div class="k">Tax</div><div class="v c-red">${s.withdrawal_fee}%</div></div>
         <div class="rule"><div class="k">Used today</div><div class="v ${r.usedToday >= r.cap ? 'c-red' : 'c-green'}">${r.usedToday} / ${r.cap}</div></div>`;
 
       const area = document.getElementById('cardArea');
@@ -115,7 +115,7 @@
           <a class="btn btn--ghost btn--sm btn--block" href="bank-card.html">${icon('bank')} Manage payout cards</a>`;
       }
 
-      document.getElementById('feeLabel').textContent = `Processing fee (${s.withdrawal_fee}%)`;
+      document.getElementById('feeLabel').textContent = `Tax (${s.withdrawal_fee}%)`;
       document.getElementById('limits').textContent =
         `Available ${naira(w.balance - w.locked)} · Min ${naira(r.min)} · Max ${naira(r.max)}`;
       document.getElementById('amt').min = r.min;
