@@ -46,8 +46,8 @@
     income_days: 30, income_drop_days: '1,2,3,4,5', welcome_bonus: 100, checkin_bonus: 50, streak_7: 5, streak_14: 10, streak_30: 20,
     withdrawal_days: [1, 2, 3, 4, 5, 6, 0], withdrawal_start: '08:00', withdrawal_end: '18:00', deposit_mode: 'manual',
     bank_name: 'Guaranty Trust Bank', account_number: '0123456789', account_name: 'Opex Logistics Ltd',
-    whatsapp_link: 'https://chat.whatsapp.com/HdKsgo89Oi1LUBqMbI9Rmp?s=cl&p=a&mlu=4&ilr=4&iam=2', telegram_link: 'https://t.me/pinnacleapartments',
-    support_link: 'https://wa.me/2348000000000', support_email: 'care@pinnacleapartments.ng'
+    whatsapp_link: 'https://chat.whatsapp.com/EODQuSbCyqM0OJjq75A4YP?s=cl&p=a&iam=2', telegram_link: 'https://t.me/pinnacleapartments',
+    support_link: 'https://wa.me/2348088672289', support_email: 'care@pinnacleapartments.ng'
   };
   const UNIT_SEED = [
     ['studio', 'Studio Suite', 'Studio', 15000, 1200, 30, 5, 1, 1, 34],
