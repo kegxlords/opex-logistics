@@ -232,7 +232,7 @@ insert into public.units (slug,name,tier,price,daily_yield,duration_days,income_
  ('vip-3','VIP 3','VIP 3',10000,3000,5,'0,1,2,3,4,5,6',2147483647,'live',2,'₦10,000 package · 5-day cycle · ₦15,000 total earnings.'),
  ('vip-4','VIP 4','VIP 4',30000,5000,7,'0,1,2,3,4,5,6',2147483647,'live',3,'₦30,000 package · 7-day cycle · ₦35,000 total earnings.'),
  ('vip-5','VIP 5','VIP 5',80000,10000,10,'0,1,2,3,4,5,6',2147483647,'live',4,'₦80,000 package · 10-day cycle · ₦100,000 total earnings.'),
- ('vip-6','VIP 6','VIP 6',40000,800,60,'0,1,2,3,4,5,6',2147483647,'live',5,'₦40,000 package · 60-day cycle · ₦48,000 total earnings.')
+ ('vip-6','VIP 6','VIP 6',40000,800,120,'0,1,2,3,4,5,6',2147483647,'live',5,'₦40,000 package · 120-day cycle · ₦96,000 total earnings.')
 on conflict (slug) do nothing;
 
 -- Snapshot the terms active at lease creation so later catalogue edits only
