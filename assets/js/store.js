@@ -66,7 +66,7 @@
     ['vip-3', 'VIP 3', 'VIP 3', 10000, 3000, 5, 2147483647, 1, 1, 0],
     ['vip-4', 'VIP 4', 'VIP 4', 30000, 5000, 7, 2147483647, 1, 1, 0],
     ['vip-5', 'VIP 5', 'VIP 5', 80000, 10000, 10, 2147483647, 1, 1, 0],
-    ['vip-6', 'VIP 6', 'VIP 6', 40000, 800, 60, 2147483647, 1, 1, 0]
+    ['vip-6', 'VIP 6', 'VIP 6', 40000, 800, 120, 2147483647, 1, 1, 0]
   ];
   const INBOUND = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'gift_code_redemption', 'admin_credit'];
 
