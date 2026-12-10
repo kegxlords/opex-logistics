@@ -12,7 +12,7 @@
   const VIEW = $('#view');
   const TABS = [
     ['overview', 'Overview'], ['users', 'Members'], ['deposits', 'Deposits'],
-    ['withdrawals', 'Withdrawals'], ['units', 'Residences'], ['gift_codes', 'Gift Codes'], ['settings', 'Settings']
+    ['withdrawals', 'Withdrawals'], ['units', 'Packages'], ['gift_codes', 'Gift Codes'], ['settings', 'Settings']
   ];
   let tab = 'overview';
   let settingsData = {};
@@ -248,9 +248,9 @@
     const data = await request('units');
     const units = data.units || [];
     unitsCache = units;
-    VIEW.innerHTML = `<div class="view-head"><div><span class="eyebrow">Catalogue</span><h1>Residences</h1></div><button class="btn btn--blue btn--sm" data-act="create-unit">Add residence</button></div>
-      <div class="table-scroll"><table class="dt"><thead><tr><th>Residence</th><th>Price</th><th>Yield / day</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-      ${units.map(u => `<tr><td><b>${esc(u.name)}</b><br><span class="c-muted">${esc(u.tier || u.slug || '')}</span></td><td class="money">${naira(u.price)}</td><td class="money">${naira(u.daily_yield)}</td><td>${Number(u.duration_days || 0)} days</td><td><span class="tag tag--${u.status === 'live' ? 'live' : u.status === 'upcoming' ? 'soon' : 'out'}">${esc(u.status)}</span></td><td><div class="acts"><button class="btn btn--ghost btn--xs" data-act="unit-status" data-id="${esc(u.id)}" data-status="${u.status === 'live' ? 'hidden' : 'live'}">${u.status === 'live' ? 'Hide' : 'Publish'}</button><button class="btn btn--ghost btn--xs" data-act="edit-unit" data-id="${esc(u.id)}">Edit all data</button></div></td></tr>`).join('') || '<tr><td colspan="6">No residences configured.</td></tr>'}
+    VIEW.innerHTML = `<div class="view-head"><div><span class="eyebrow">Catalogue</span><h1>VIP packages</h1></div><button class="btn btn--blue btn--sm" data-act="create-unit">Add package</button></div>
+      <div class="table-scroll"><table class="dt"><thead><tr><th>Package</th><th>Amount</th><th>Daily earnings</th><th>Cycle</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      ${units.map(u => `<tr><td><b>${esc(u.name)}</b><br><span class="c-muted">${esc(u.tier || u.slug || '')}</span></td><td class="money">${naira(u.price)}</td><td class="money">${naira(u.daily_yield)}</td><td>${Number(u.duration_days || 0)} days</td><td><span class="tag tag--${u.status === 'live' ? 'live' : u.status === 'upcoming' ? 'soon' : 'out'}">${esc(u.status)}</span></td><td><div class="acts"><button class="btn btn--ghost btn--xs" data-act="unit-status" data-id="${esc(u.id)}" data-status="${u.status === 'live' ? 'hidden' : 'live'}">${u.status === 'live' ? 'Hide' : 'Publish'}</button><button class="btn btn--ghost btn--xs" data-act="edit-unit" data-id="${esc(u.id)}">Edit package</button></div></td></tr>`).join('') || '<tr><td colspan="6">No packages configured.</td></tr>'}
       </tbody></table></div>`;
   }
 
@@ -291,8 +291,8 @@
     const fields = [
       ['min_deposit', 'Minimum deposit'], ['max_deposit', 'Maximum deposit'],
       ['min_withdrawal', 'Minimum withdrawal'], ['max_withdrawal', 'Maximum withdrawal'],
-      ['withdrawal_fee', 'Withdrawal fee (%)'], ['withdrawals_per_day', 'Withdrawals per day'],
-      ['referral_l1', 'Referral level 1 (%)'], ['referral_l2', 'Referral level 2 (%)'], ['referral_l3', 'Referral level 3 (%)'],
+      ['withdrawal_fee', 'Withdrawal tax (%)'], ['withdrawals_per_day', 'Withdrawals per day'],
+      ['referral_l1', 'Direct referral bonus (%)'], ['referral_l2', 'Referral level 2 (%)'], ['referral_l3', 'Referral level 3 (%)'],
       ['income_days', 'Income duration (days)'], ['welcome_bonus', 'Welcome bonus'], ['checkin_bonus', 'Check-in bonus'],
       ['gift_code_min_amount', 'Gift-code minimum value (₦)'], ['gift_code_max_amount', 'Gift-code maximum value (₦)'],
       ['withdrawal_days', 'Withdrawal days (0=Sun, 1=Mon … 6=Sat)'],
@@ -362,13 +362,13 @@
 
   function promptUnit(existing) {
     const u = existing || {};
-    const layer = UI.layer(`<div class="sheet-head"><h3>${existing ? 'Edit residence data' : 'Add residence'}</h3><button class="modal-x" data-close style="position:static">×</button></div>
+    const layer = UI.layer(`<div class="sheet-head"><h3>${existing ? 'Edit package data' : 'Add package'}</h3><button class="modal-x" data-close style="position:static">×</button></div>
       <form id="unitForm"><div class="set-grid">
-        ${[['name','Name','text',u.name || ''],['tier','Tier / category','text',u.tier || ''],['price','Price (NGN)','number',u.price || ''],['daily_yield','Income per drop (NGN)','number',u.daily_yield || ''],['duration_days','Income drops','number',u.duration_days || 30],['purchase_limit','Purchase limit','number',u.purchase_limit || 5],['bedrooms','Bedrooms','number',u.bedrooms || 1],['bathrooms','Bathrooms','number',u.bathrooms || 1],['sqm','Area (sqm)','number',u.sqm || 0],['sort_order','Display order','number',u.sort_order || 0],['image_url','Image URL','text',u.image_url || '']].map(([key,label,type,value]) => `<label class="field-row"><span class="label">${label}</span><input class="input" name="${key}" type="${type}" value="${esc(value)}" ${['price','daily_yield','duration_days','purchase_limit'].includes(key) ? 'min="1" required' : ''}></label>`).join('')}
+        ${[['name','Package name','text',u.name || ''],['tier','VIP tier','text',u.tier || ''],['price','Package amount (NGN)','number',u.price || ''],['daily_yield','Daily earnings (NGN)','number',u.daily_yield || ''],['duration_days','Cycle (days)','number',u.duration_days || 1],['purchase_limit','Purchase limit','number',u.purchase_limit || 5],['sort_order','Display order','number',u.sort_order || 0],['image_url','Image URL','text',u.image_url || '']].map(([key,label,type,value]) => `<label class="field-row"><span class="label">${label}</span><input class="input" name="${key}" type="${type}" value="${esc(value)}" ${['price','daily_yield','duration_days','purchase_limit'].includes(key) ? 'min="1" required' : ''}></label>`).join('')}
         <label class="field-row"><span class="label">Status</span><select class="input" name="status"><option value="live" ${u.status === 'live' ? 'selected' : ''}>Live</option><option value="hidden" ${u.status === 'hidden' ? 'selected' : ''}>Hidden</option><option value="upcoming" ${u.status === 'upcoming' ? 'selected' : ''}>Upcoming</option></select></label>
         <label class="field-row"><span class="label">Amenities <small>(comma-separated)</small></span><input class="input" name="amenities" value="${esc(Array.isArray(u.amenities) ? u.amenities.join(', ') : '')}"></label>
         <label class="field-row" style="grid-column:1/-1"><span class="label">Description</span><textarea class="input" name="description" rows="3">${esc(u.description || '')}</textarea></label>
-      </div><button class="btn btn--blue btn--block" type="submit">${existing ? 'Save all package data' : 'Create residence'}</button></form>`, 'sheet');
+      </div><button class="btn btn--blue btn--block" type="submit">${existing ? 'Save package data' : 'Create package'}</button></form>`, 'sheet');
     layer.querySelector('#unitForm').addEventListener('submit', async e => {
       e.preventDefault();
       const form = new FormData(e.currentTarget);

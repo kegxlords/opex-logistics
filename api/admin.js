@@ -299,27 +299,27 @@ export default async function handler(req, res) {
             amenities: Array.isArray(p.amenities) ? p.amenities : [],
             status: p.status || 'live', sort_order: num(p.sort_order, 99)
           };
-          if (!row.name || row.price <= 0 || row.daily_yield <= 0) throw new Error('Name, price and daily yield are required.');
-          if (row.duration_days <= 0 || row.purchase_limit <= 0) throw new Error('Income drops and purchase limit must be greater than zero.');
-          if (!unitStatuses.has(row.status)) throw new Error('Invalid residence status.');
+          if (!row.name || row.price <= 0 || row.daily_yield <= 0) throw new Error('Package name, amount and daily earnings are required.');
+          if (row.duration_days <= 0 || row.purchase_limit <= 0) throw new Error('Cycle length and purchase limit must be greater than zero.');
+          if (!unitStatuses.has(row.status)) throw new Error('Invalid package status.');
           const { data, error } = await sb.from('units').insert(row).select().single();
           if (error) throw new Error(error.message);
-          return ok(res, { unit: data, message: 'Residence published.' });
+          return ok(res, { unit: data, message: 'Package published.' });
         }
 
         case 'update_unit': {
-          if (!p.id) throw new Error('Residence id required.');
+          if (!p.id) throw new Error('Package id required.');
           const patch = {};
           ['name', 'tier', 'image_url', 'description', 'status'].forEach(k => { if (p[k] !== undefined) patch[k] = p[k]; });
           ['price', 'daily_yield', 'duration_days', 'purchase_limit', 'bedrooms', 'bathrooms', 'sqm', 'sort_order']
             .forEach(k => { if (p[k] !== undefined) patch[k] = num(p[k]); });
           if (Array.isArray(p.amenities)) patch.amenities = p.amenities;
-          if (patch.name !== undefined && !String(patch.name).trim()) throw new Error('Residence name is required.');
-          if (patch.status !== undefined && !unitStatuses.has(patch.status)) throw new Error('Invalid residence status.');
-          for (const key of ['price', 'daily_yield', 'duration_days', 'purchase_limit']) if (patch[key] !== undefined && patch[key] <= 0) throw new Error('Price, income, duration and purchase limit must be greater than zero.');
+          if (patch.name !== undefined && !String(patch.name).trim()) throw new Error('Package name is required.');
+          if (patch.status !== undefined && !unitStatuses.has(patch.status)) throw new Error('Invalid package status.');
+          for (const key of ['price', 'daily_yield', 'duration_days', 'purchase_limit']) if (patch[key] !== undefined && patch[key] <= 0) throw new Error('Amount, daily earnings, cycle and purchase limit must be greater than zero.');
           const { error } = await sb.from('units').update(patch).eq('id', p.id);
           if (error) throw new Error(error.message);
-          return ok(res, { message: 'Residence updated.' });
+          return ok(res, { message: 'Package updated.' });
         }
 
         case 'unit_status':
@@ -328,7 +328,7 @@ export default async function handler(req, res) {
 
         case 'delete_unit':
           await sb.from('units').update({ status: 'deleted' }).eq('id', p.id);
-          return ok(res, { message: 'Residence removed from the catalogue.' });
+          return ok(res, { message: 'Package removed from the catalogue.' });
 
         case 'reorder_units':
           for (const [i, id] of (p.order || []).entries())

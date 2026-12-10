@@ -31,7 +31,7 @@
       QR.downloadSVG(link, 'tranex-' + me.referral_code + '.svg'); toast('QR downloaded', 'ok');
     });
 
-    const shareText = `Join me on Tranex — track every lease and income drop from your dispatch board. Use my code ${me.referral_code}: ${link}`;
+    const shareText = `Join me on Tranex — choose a VIP package and track your earnings. Use my code ${me.referral_code}: ${link}`;
     document.getElementById('waShare').href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
     document.getElementById('shareBtn').addEventListener('click', async () => {
       if (navigator.share) {
@@ -41,7 +41,7 @@
     });
 
     document.getElementById('levels').innerHTML = [[1, s.referral_l1], [2, s.referral_l2], [3, s.referral_l3]]
-      .map(([l, p]) => `<div class="lvl"><b>${p}%</b><span>LEVEL ${l}</span></div>`).join('');
+      .map(([l, p]) => `<div class="lvl"><b>${Number(p) ? Number(p) + '%' : '—'}</b><span>${l === 1 ? 'DIRECT REFERRAL' : 'LEVEL ' + l}</span></div>`).join('');
 
     const team = Store.team();
     const comm = Store.transactions('referral_commission');

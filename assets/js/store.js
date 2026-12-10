@@ -50,21 +50,22 @@
 
   /* ---------------- product configuration ---------------- */
   const DEFAULT_SETTINGS = {
-    min_deposit: 3000, max_deposit: 5000000, min_withdrawal: 2000, max_withdrawal: 3000000,
-    withdrawal_fee: 8, withdrawals_per_day: 2, referral_l1: 10, referral_l2: 3, referral_l3: 1,
+    min_deposit: 3000, max_deposit: 5000000, min_withdrawal: 700, max_withdrawal: 3000000,
+    withdrawal_fee: 10, withdrawals_per_day: 2, referral_l1: 10, referral_l2: 0, referral_l3: 0,
     income_days: 30, income_drop_days: '1,2,3,4,5', welcome_bonus: 500, checkin_bonus: 50, streak_7: 5, streak_14: 10, streak_30: 20,
-    withdrawal_days: [1, 2, 3, 4, 5, 6, 0], withdrawal_start: '08:00', withdrawal_end: '18:00', withdrawal_mode: 'review', deposit_mode: 'manual',
-    bank_name: 'Guaranty Trust Bank', account_number: '0123456789', account_name: 'Opex Logistics Ltd',
+    withdrawal_days: [1, 2, 3, 4, 5, 6, 0], withdrawal_start: '10:00', withdrawal_end: '17:00', withdrawal_mode: 'review', deposit_mode: 'manual',
+    deposit_bank_1_name: 'KUDA BANK', deposit_bank_1_account_number: '2072314340', deposit_bank_1_account_name: 'SALANG LAWO ESBORN',
+    deposit_bank_2_name: '', deposit_bank_2_account_number: '', deposit_bank_2_account_name: '',
+    bank_name: 'KUDA BANK', account_number: '2072314340', account_name: 'SALANG LAWO ESBORN',
     whatsapp_link: 'https://chat.whatsapp.com/HdKsgo89Oi1LUBqMbI9Rmp?s=cl&p=a&mlu=4&ilr=4&iam=2', telegram_link: 'https://t.me/pinnacleapartments',
     support_link: 'https://wa.me/2348000000000', support_email: 'care@pinnacleapartments.ng'
   };
   const UNIT_SEED = [
-    ['studio', 'Studio Suite', 'Studio', 15000, 1200, 30, 5, 1, 1, 34],
-    ['one-bed', 'One-Bedroom Residence', '1 Bedroom', 45000, 3800, 45, 5, 1, 1, 58],
-    ['two-bed', 'Two-Bedroom Terrace', '2 Bedroom', 120000, 10500, 60, 4, 2, 2, 96],
-    ['three-bed', 'Three-Bedroom Maisonette', '3 Bedroom', 300000, 27000, 75, 3, 3, 2, 142],
-    ['duplex', 'Executive Duplex', 'Duplex', 750000, 70000, 90, 2, 4, 3, 210],
-    ['penthouse', 'Sky Penthouse', 'Penthouse', 2000000, 195000, 120, 1, 5, 4, 340]
+    ['vip-1', 'VIP 1', 'VIP 1', 1000, 750, 2, 2147483647, 1, 1, 0],
+    ['vip-2', 'VIP 2', 'VIP 2', 4000, 2000, 3, 2147483647, 1, 1, 0],
+    ['vip-3', 'VIP 3', 'VIP 3', 10000, 3000, 5, 2147483647, 1, 1, 0],
+    ['vip-4', 'VIP 4', 'VIP 4', 30000, 5000, 7, 2147483647, 1, 1, 0],
+    ['vip-5', 'VIP 5', 'VIP 5', 80000, 10000, 10, 2147483647, 1, 1, 0]
   ];
   const INBOUND = ['welcome_bonus', 'deposit', 'rental_income', 'checkin_bonus', 'referral_commission', 'spin_reward', 'gift_code_redemption', 'admin_credit'];
 
@@ -75,10 +76,10 @@
       settings: clone(DEFAULT_SETTINGS),
       units: UNIT_SEED.map((u, i) => ({
         id: uid(), slug: u[0], name: u[1], tier: u[2], price: u[3], daily_yield: u[4],
-        duration_days: u[5], purchase_limit: u[6], bedrooms: u[7], bathrooms: u[8], sqm: u[9],
-        image_url: '', status: i === 4 ? 'upcoming' : 'live', sort_order: i, sold: 0,
+        duration_days: u[5], income_drop_days: '0,1,2,3,4,5,6', purchase_limit: u[6], bedrooms: u[7], bathrooms: u[8], sqm: u[9],
+        image_url: '', status: 'live', sort_order: i, sold: 0,
         amenities: ['24/7 Power', 'Fibre WiFi', 'Secure Parking', 'CCTV', 'Water Treatment'].slice(0, 3 + (i % 3)),
-        description: 'Fully serviced and professionally managed. Rental income is distributed automatically every 24 hours from the moment your lease begins.'
+        description: 'VIP package with daily earnings across its stated cycle.'
       })),
       users: [], leases: [], cards: [], tx: [], checkins: [], commissions: [],
       gift_codes: [], redemptions: [], cron: [], audit: [],
