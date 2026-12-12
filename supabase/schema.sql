@@ -187,7 +187,7 @@ insert into public.settings (key,value) values
  ('income_days','30'),('income_drop_days','1,2,3,4,5'),('welcome_bonus','100'),('checkin_bonus','50'),
  ('streak_7','5'),('streak_14','10'),('streak_30','20'),
 	('withdrawal_days','0,1,2,3,4,5,6'),
-	 ('withdrawal_start','10:00'),('withdrawal_end','17:00'),
+	 ('withdrawal_start','10:00'),('withdrawal_end','19:30'),
 	 ('withdrawal_mode','review'),
 	 ('deposit_mode','manual'),
 	 ('deposit_bank_1_name','KUDA BANK'),('deposit_bank_1_account_number','2072314340'),
