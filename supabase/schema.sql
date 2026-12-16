@@ -227,7 +227,7 @@ create index if not exists spin_opportunities_user_history_idx
 
 -- ---------------- unit seed ----------------
 insert into public.units (slug,name,tier,price,daily_yield,duration_days,income_drop_days,purchase_limit,status,sort_order,description) values
- ('vip-1','VIP 1','VIP 1',1000,750,2,'0,1,2,3,4,5,6',2147483647,'live',0,'₦1,000 package · 2-day cycle · ₦1,500 total earnings.'),
+ ('vip-1','VIP 1','VIP 1',8000,3300,4,'0,1,2,3,4,5,6',2147483647,'live',0,'₦8,000 package · 4-day cycle · ₦13,200 total earnings.'),
  ('vip-2','VIP 2','VIP 2',4000,2000,3,'0,1,2,3,4,5,6',2147483647,'live',1,'₦4,000 package · 3-day cycle · ₦6,000 total earnings.'),
  ('vip-3','VIP 3','VIP 3',10000,3000,5,'0,1,2,3,4,5,6',2147483647,'live',2,'₦10,000 package · 5-day cycle · ₦15,000 total earnings.'),
  ('vip-4','VIP 4','VIP 4',30000,5000,7,'0,1,2,3,4,5,6',2147483647,'live',3,'₦30,000 package · 7-day cycle · ₦35,000 total earnings.'),
